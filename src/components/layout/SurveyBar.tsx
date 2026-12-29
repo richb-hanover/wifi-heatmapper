@@ -9,15 +9,19 @@ import { withMarkerNames } from "@/lib/access-points";
 import { apHues, apKeyFor, apNameFor } from "@/lib/apName";
 import { SurveyPoint } from "@/lib/types";
 import { cn, formatMacAddress, isNoSignal } from "@/lib/utils";
+import { useDateLocale, useT } from "@/lib/i18n/client";
 import type { TabId } from "./AppShell";
 
 /** The time today, else the date and time (the year only if not this year). */
-function measuredAt(ts: number): string {
+function measuredAt(ts: number, locale: string | undefined): string {
   const d = new Date(ts);
   const now = new Date();
-  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const time = d.toLocaleTimeString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   if (d.toDateString() === now.toDateString()) return time;
-  const date = d.toLocaleDateString([], {
+  const date = d.toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }),
@@ -38,6 +42,8 @@ export function SurveyBar({
 }: {
   onNavigate: (tab: TabId) => void;
 }) {
+  const t = useT();
+  const dateLocale = useDateLocale();
   const { settings, updateSettings, readNewSettingsFromFile, loading } =
     useSettings();
   const points = settings.surveyPoints;
@@ -59,9 +65,9 @@ export function SurveyBar({
   const serverSet = !!parseServerAddress(settings.iperfServerAdrs);
   const mode = speed
     ? serverSet
-      ? `Signal and speed (${settings.iperfServerAdrs})`
-      : "Signal and speed"
-    : "Signal only";
+      ? t("mode.speedWithServer", { server: settings.iperfServerAdrs })
+      : t("mode.speed")
+    : t("mode.signal");
   // A survey that wants speed but whose newest point has none: say so, or
   // a whole survey can end up without speed data.
   const newest = points.reduce<(typeof points)[number] | null>(
@@ -71,9 +77,9 @@ export function SurveyBar({
   const speedProblem = !speed
     ? null
     : !serverSet
-      ? "No speed test server set"
+      ? t("surveyBar.noServer")
       : newest && !hasSpeedData(newest) && !isNoSignal(newest.wifiData)
-        ? "Newest point has no speed"
+        ? t("surveyBar.noSpeed")
         : null;
 
   const label = (text: string) => (
@@ -82,7 +88,7 @@ export function SurveyBar({
 
   return (
     <section
-      aria-label="Current survey"
+      aria-label={t("surveyBar.title")}
       className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3"
       data-testid="survey-bar"
     >
@@ -90,9 +96,9 @@ export function SurveyBar({
         className="flex min-w-0 flex-wrap items-center gap-2"
         data-testid="summary-floorplan"
       >
-        {label("Floor plan")}
+        {label(t("surveyBar.floorplan"))}
         {loading && !settings.floorplanImageName ? (
-          <span className="text-sm">Loading</span>
+          <span className="text-sm">{t("common.loading")}</span>
         ) : (
           <FloorplanPicker
             value={settings.floorplanImageName}
@@ -102,7 +108,7 @@ export function SurveyBar({
       </div>
 
       <div className="flex items-center gap-2">
-        {label("Measuring")}
+        {label(t("surveyBar.measuring"))}
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button
@@ -131,9 +137,9 @@ export function SurveyBar({
                 )}
               />
               <span className="grid gap-0.5">
-                <span className="font-medium">Signal only</span>
+                <span className="font-medium">{t("mode.signal")}</span>
                 <span className="text-xs text-muted-foreground">
-                  Nothing to set up. About 2 seconds per spot.
+                  {t("surveyBar.signalHint")}
                 </span>
               </span>
             </DropdownMenu.Item>
@@ -153,9 +159,9 @@ export function SurveyBar({
                 )}
               />
               <span className="grid gap-0.5">
-                <span className="font-medium">Signal and speed</span>
+                <span className="font-medium">{t("mode.speed")}</span>
                 <span className="text-xs text-muted-foreground">
-                  Needs a second computer running iperf3, wired to the router.
+                  {t("surveyBar.speedHint")}
                 </span>
               </span>
             </DropdownMenu.Item>
@@ -165,7 +171,7 @@ export function SurveyBar({
               onSelect={() => onNavigate("settings")}
             >
               <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              Speed test settings
+              {t("surveyBar.speedSettings")}
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Root>
@@ -189,21 +195,21 @@ export function SurveyBar({
         className="group flex items-baseline gap-2 rounded-md py-1 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
         data-testid="summary-points"
       >
-        {label("Points")}
+        {label(t("surveyBar.points"))}
         <span className="tabular text-sm font-medium underline-offset-4 group-hover:underline">
           {points.length === 0
-            ? "none yet"
+            ? t("surveyBar.noPoints")
             : enabled === points.length
               ? String(points.length)
-              : `${enabled} of ${points.length} enabled`}
+              : t("surveyBar.enabled", { enabled, total: points.length })}
         </span>
       </button>
 
       {lastPoint && lastPoint.timestamp > 0 && (
         <span className="flex items-baseline gap-2" data-testid="summary-last">
-          {label("Last measured")}
+          {label(t("surveyBar.last"))}
           <span className="tabular text-sm">
-            {measuredAt(lastPoint.timestamp)}
+            {measuredAt(lastPoint.timestamp, dateLocale)}
           </span>
           {lastBssid && (
             <ApChip hue={lastApHue} mono={!lastApName}>

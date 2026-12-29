@@ -34,6 +34,7 @@ and draws heat maps on a floor plan. Runs on macOS, Windows, Linux (+Docker).
 - Parsers of command output are pure functions with fixtures in `__tests__/data`; add a fixture + test for every new OS/locale case.
 - `sudoerPassword` is never written and never returned: the server holds it in memory for the session (`src/lib/sudo-session.ts`, `PUT /api/sudo-password`), and the settings API strips it from anything it reads or writes.
 - Route handlers export only HTTP methods and `dynamic`; put constants elsewhere (Next's type check rejects other exports).
+- All visible text is in `locales/en.json`, through `t()` (`src/lib/i18n/`; see "Text and translations" in CONTRIBUTING.md): whole sentences, plurals by `count`, never fragments. Server code uses `say()`, which stays English for logs and MCP. `data/localization` is unrelated (parses `netsh`).
 - UI copy: sentence case, plain verbs, no jargon. Tokens live in `globals.css`; use `brand` for interactive accents, never raw colors. The heat map gradient is the only loud color.
 - `data-testid` attributes are the e2e contract; keep them when refactoring.
 - e2e specs import `test`/`expect` from `e2e/fixtures.ts`: each test starts from fresh data, and `mock.set({...})` (scenarios in `src/lib/mock-scenario.ts`) makes the mock fail on purpose. Don't fake API answers with `page.route()` when a scenario can do it.

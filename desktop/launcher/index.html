@@ -9,6 +9,7 @@
       while the bundled server starts, and comes back here if it stops.
       Hand-written, no build step, no network: it must render offline.
       Status shape: ServerStatus in ../src-tauri/src/main.rs.
+      Its text is the desktop.* messages of locales/<code>.json (i18n.rs).
     -->
     <style>
       :root {
@@ -88,12 +89,12 @@
         <path d="M8 16a4.5 4.5 0 0 1 8 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         <circle class="dot" cx="12" cy="19.5" r="2" fill="var(--brand)" />
       </svg>
-      <h1 id="title">Starting WiFi Heatmapper…</h1>
+      <h1 id="title"></h1>
       <p id="message"></p>
       <pre id="detail" hidden></pre>
       <div class="row" id="actions" hidden>
-        <button class="primary" id="retry" type="button">Try again</button>
-        <button id="log" type="button">Show log file</button>
+        <button class="primary" id="retry" type="button"></button>
+        <button id="log" type="button"></button>
       </div>
     </main>
     <script>
@@ -113,33 +114,30 @@
         $("actions").hidden = !problem;
       }
 
+      let strings = {};
+      const t = (key, params = {}) =>
+        (strings[key] ?? key).replace(/\{(\w+)\}/g, (all, name) => params[name] ?? all);
+
       function describe(status) {
         switch (status.state) {
           case "timed_out":
-            return {
-              title: "This is taking longer than usual",
-              message:
-                "The app's server is running but has not answered yet. This page opens the app as soon as it does.",
-              detail: status.stderr,
-            };
+            return { title: t("slow"), message: t("slowBody"), detail: status.stderr };
           case "spawn_failed":
-            return {
-              title: "The app's server could not be started",
-              message: "The app may be damaged. Reinstalling it usually fixes this.",
-              detail: status.error,
-              problem: true,
-            };
+            return { title: t("failed"), message: t("failedBody"), detail: status.error, problem: true };
           case "exited": {
-            const how = status.code == null ? "was stopped" : `exited with code ${status.code}`;
+            const how = status.code == null ? "wasStopped" : "exited";
             return {
-              title: "The app's server stopped",
-              message: `It ${how}.${status.stderr ? " Its last output is below." : ""} The full log is in ${status.log || "the app's log folder"}.`,
+              title: t("stopped"),
+              message: t(status.stderr ? `${how}Output` : how, {
+                code: status.code,
+                log: status.log || t("logFolder"),
+              }),
               detail: status.stderr,
               problem: true,
             };
           }
           default:
-            return { title: "Starting WiFi Heatmapper…" };
+            return { title: t("starting") };
         }
       }
 
@@ -163,7 +161,15 @@
 
       $("retry").addEventListener("click", () => invoke("relaunch"));
       $("log").addEventListener("click", () => invoke("reveal_log"));
-      poll();
+      invoke("launcher_text")
+        .then((text) => {
+          strings = text.strings;
+          document.documentElement.lang = text.locale;
+          $("retry").textContent = t("tryAgain");
+          $("log").textContent = t("showLog");
+        })
+        .catch(() => {}) // poll() says that this is not the app
+        .then(poll);
     </script>
   </body>
 </html>

@@ -15,6 +15,7 @@ import { canOpenDataFolder } from "@/lib/data-folder";
 import { useAppStatus } from "@/hooks/useAppStatus";
 import { DialogClose } from "@/components/ui/dialog";
 import { openReport } from "@/components/help/report-store";
+import { pageT, T, useT } from "@/lib/i18n/client";
 
 /** Open the data folder on this computer; a toast says if it failed. */
 async function openDataFolder() {
@@ -22,14 +23,30 @@ async function openDataFolder() {
     () => null,
   );
   if (res?.ok) return;
+  const t = pageT();
   toast({
     variant: "destructive",
-    title: "Could not open the data folder",
-    description: "Open it yourself with the path shown in About.",
+    title: t("about.folderFailed"),
+    description: t("about.folderFailedBody"),
   });
 }
 
 const SITE = "https://wifi-heatmapper.danielalder.cz";
+
+function docLink(page: string) {
+  return function DocLink(text: string) {
+    return (
+      <a
+        className="prose-link"
+        href={`${SITE}/docs/${page}`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        {text}
+      </a>
+    );
+  };
+}
 
 /**
  * Dispatched on `window` to open About. The desktop app's native
@@ -42,6 +59,7 @@ export const SHOW_ABOUT_EVENT = "wifi-heatmapper:show-about";
  * The same facts the server prints at start-up, for bug reports.
  */
 export function AboutDialog() {
+  const t = useT();
   const status = useAppStatus();
   const [open, setOpen] = useState(false);
 
@@ -53,18 +71,21 @@ export function AboutDialog() {
 
   const rows: [string, string][] = status
     ? [
-        ["Version", status.version],
-        ["Operating system", status.osName],
+        [t("about.version"), status.version],
+        [t("about.os"), status.osName],
         ["Node", status.nodeVersion],
-        ["iperf3", status.iperf3Version ?? "not installed"],
-        ["Data folder", status.dataDir],
-        ["Docker", status.docker ? "yes" : "no"],
-        ["Measurements", status.mockMode ? "mock (synthetic)" : "real"],
+        ["iperf3", status.iperf3Version ?? t("about.notInstalled")],
+        [t("about.dataDir"), status.dataDir],
+        ["Docker", t(status.docker ? "common.yes" : "common.no")],
+        [
+          t("about.measurements"),
+          t(status.mockMode ? "about.mock" : "about.real"),
+        ],
         ...(status.platform === "darwin" && !status.mockMode
           ? ([
               [
-                "Wi-Fi helper",
-                status.macosHelper ?? "not built (uses wdutil and sudo)",
+                t("about.helper"),
+                status.macosHelper ?? t("about.helperMissing"),
               ],
             ] as [string, string][])
           : []),
@@ -77,8 +98,8 @@ export function AboutDialog() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="About WiFi Heatmapper"
-          title="About"
+          aria-label={t("about.title")}
+          title={t("about.short")}
         >
           <Info className="h-4 w-4" />
         </Button>
@@ -86,11 +107,7 @@ export function AboutDialog() {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>WiFi Heatmapper</DialogTitle>
-          <DialogDescription>
-            Measures Wi-Fi signal strength, and optionally speed, where you
-            stand, and draws heat maps on your floor plan. Your surveys stay on
-            this computer.
-          </DialogDescription>
+          <DialogDescription>{t("about.what")}</DialogDescription>
         </DialogHeader>
         <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
           {rows.map(([k, v]) => (
@@ -98,7 +115,7 @@ export function AboutDialog() {
               <dt className="text-muted-foreground">{k}</dt>
               <dd className="break-all">
                 {v}
-                {k === "Data folder" &&
+                {k === t("about.dataDir") &&
                   canOpenDataFolder(
                     window.location.hostname,
                     status?.docker ?? true,
@@ -111,7 +128,7 @@ export function AboutDialog() {
                         onClick={() => void openDataFolder()}
                         data-testid="open-data-folder"
                       >
-                        Open folder
+                        {t("about.openFolder")}
                       </button>
                     </>
                   )}
@@ -120,49 +137,28 @@ export function AboutDialog() {
           ))}
         </dl>
         <p className="text-sm text-muted-foreground">
-          Something not working?{" "}
-          <DialogClose asChild>
-            <button
-              type="button"
-              className="prose-link"
-              onClick={() => openReport()}
-              data-testid="about-report"
-            >
-              Report a problem
-            </button>
-          </DialogClose>
-          : it fills in these details for you. Read the{" "}
-          <a
-            className="prose-link"
-            href={`${SITE}/docs/using-the-app`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            user guide
-          </a>{" "}
-          or the{" "}
-          <a
-            className="prose-link"
-            href={`${SITE}/docs/faq`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            FAQ
-          </a>
-          .
+          <T
+            k="about.help"
+            tags={{
+              report: (text) => (
+                <DialogClose asChild>
+                  <button
+                    type="button"
+                    className="prose-link"
+                    onClick={() => openReport()}
+                    data-testid="about-report"
+                  >
+                    {text}
+                  </button>
+                </DialogClose>
+              ),
+              guide: docLink("using-the-app"),
+              faq: docLink("faq"),
+            }}
+          />
         </p>
         <p className="text-sm text-muted-foreground">
-          An AI agent such as Claude can guide you through a survey and explain
-          the result:{" "}
-          <a
-            className="prose-link"
-            href={`${SITE}/docs/mcp`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            how to set it up
-          </a>
-          .
+          <T k="about.agent" tags={{ link: docLink("mcp") }} />
         </p>
       </DialogContent>
     </Dialog>

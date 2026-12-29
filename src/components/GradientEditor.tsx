@@ -11,6 +11,7 @@ import {
 } from "@/lib/utils-gradient";
 import { getDefaults } from "@/components/GlobalSettings";
 import { percentageToRssi } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 type Props = {
   gradient: Gradient;
@@ -30,6 +31,7 @@ export function sortedStops(gradient: Gradient): [number, string][] {
  * The same gradient colours the survey dots and every heat map.
  */
 export function GradientEditor({ gradient, onChange }: Props) {
+  const t = useT();
   const stops = sortedStops(gradient);
 
   const replaceStop = (from: number, to: number, color: string) => {
@@ -77,9 +79,9 @@ export function GradientEditor({ gradient, onChange }: Props) {
 
       <div className="grid gap-2">
         <div className="grid grid-cols-[5.5rem_3rem_5rem_1fr_2rem] items-center gap-2 text-xs text-muted-foreground">
-          <span>Position</span>
-          <span>Colour</span>
-          <span>Opacity</span>
+          <span>{t("gradient.position")}</span>
+          <span>{t("gradient.colour")}</span>
+          <span>{t("gradient.opacity")}</span>
           <span />
           <span />
         </div>
@@ -92,7 +94,7 @@ export function GradientEditor({ gradient, onChange }: Props) {
               className="grid grid-cols-[5.5rem_3rem_5rem_1fr_2rem] items-center gap-2"
             >
               <NumberField
-                aria-label="Stop position"
+                aria-label={t("gradient.stopPosition")}
                 min={0}
                 max={1}
                 step={0.05}
@@ -101,7 +103,7 @@ export function GradientEditor({ gradient, onChange }: Props) {
               />
               <input
                 type="color"
-                aria-label="Stop colour"
+                aria-label={t("gradient.stopColour")}
                 value={hex}
                 onChange={(e) =>
                   replaceStop(pos, pos, hexToRgba(e.target.value, a))
@@ -109,7 +111,7 @@ export function GradientEditor({ gradient, onChange }: Props) {
                 className="h-9 w-12 cursor-pointer rounded-md border bg-surface p-1"
               />
               <NumberField
-                aria-label="Stop opacity"
+                aria-label={t("gradient.stopOpacity")}
                 min={0}
                 max={1}
                 step={0.1}
@@ -117,15 +119,17 @@ export function GradientEditor({ gradient, onChange }: Props) {
                 onChange={(n) => replaceStop(pos, pos, hexToRgba(hex, n))}
               />
               <span className="tabular text-xs text-muted-foreground">
-                {Math.round(pos * 100)}% signal, about{" "}
-                {percentageToRssi(pos * 100)} dBm
+                {t("gradient.means", {
+                  percent: Math.round(pos * 100),
+                  dbm: String(percentageToRssi(pos * 100)),
+                })}
               </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8"
-                aria-label="Remove stop"
+                aria-label={t("gradient.remove")}
                 disabled={stops.length <= 2}
                 onClick={() => removeStop(pos)}
               >
@@ -139,11 +143,11 @@ export function GradientEditor({ gradient, onChange }: Props) {
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" onClick={addStop}>
           <Plus className="h-3.5 w-3.5" />
-          Add stop
+          {t("gradient.add")}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={reset}>
           <RotateCcw className="h-3.5 w-3.5" />
-          Reset to default
+          {t("gradient.reset")}
         </Button>
       </div>
     </div>

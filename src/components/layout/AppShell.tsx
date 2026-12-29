@@ -18,12 +18,13 @@ import { Heatmaps } from "@/components/Heatmaps";
 import PointsTable from "@/components/PointsTable";
 import { HelpMenu } from "@/components/help/HelpMenu";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 export const TABS = [
-  { id: "floorplan", label: "Floor plan" },
-  { id: "heatmaps", label: "Heat maps" },
-  { id: "points", label: "Survey points" },
-  { id: "settings", label: "Settings" },
+  { id: "floorplan", label: "tab.floorplan" },
+  { id: "heatmaps", label: "tab.heatmaps" },
+  { id: "points", label: "tab.points" },
+  { id: "settings", label: "tab.settings" },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 
@@ -54,6 +55,7 @@ function useHashTab(defaultTab: TabId): [TabId, (t: TabId) => void] {
 }
 
 export default function AppShell() {
+  const t = useT();
   const [tab, setTab] = useHashTab("floorplan");
   const { settings, surveyPointActions } = useSettings();
   const status = useAppStatus();
@@ -76,14 +78,14 @@ export default function AppShell() {
           </a>
 
           <Tabs.List
-            aria-label="Sections"
+            aria-label={t("shell.sections")}
             className="order-3 -mx-4 flex h-11 basis-full items-stretch gap-1 overflow-x-auto px-3 sm:order-2 sm:mx-0 sm:h-14 sm:basis-auto sm:px-0"
           >
-            {TABS.map((t) => (
+            {TABS.map(({ id, label }) => (
               <Tabs.Trigger
-                key={t.id}
-                value={t.id}
-                data-testid={`tab-${t.id}`}
+                key={id}
+                value={id}
+                data-testid={`tab-${id}`}
                 className={cn(
                   "relative flex items-center whitespace-nowrap px-3 text-sm text-muted-foreground transition-colors",
                   "hover:text-foreground data-[state=active]:text-foreground",
@@ -92,8 +94,8 @@ export default function AppShell() {
                   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md",
                 )}
               >
-                {t.label}
-                {t.id === "points" && settings.surveyPoints.length > 0 && (
+                {t(label)}
+                {id === "points" && settings.surveyPoints.length > 0 && (
                   <span className="tabular ml-1.5 rounded-full bg-secondary px-1.5 py-px text-xs text-secondary-foreground">
                     {settings.surveyPoints.length}
                   </span>
@@ -106,11 +108,11 @@ export default function AppShell() {
             {status?.mockMode && (
               <span
                 className="mr-2 hidden items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning sm:inline-flex"
-                title="WIFI_HEATMAPPER_MOCK is set: measurements are synthetic"
+                title={t("shell.mockHint")}
                 data-testid="mock-badge"
               >
                 <FlaskConical className="h-3.5 w-3.5" />
-                Mock data
+                {t("shell.mock")}
               </span>
             )}
             <ThemeToggle />
@@ -120,7 +122,7 @@ export default function AppShell() {
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              aria-label="Source code on GitHub"
+              aria-label={t("shell.source")}
               title="GitHub"
             >
               <GithubIcon className="h-4 w-4" />

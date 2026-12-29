@@ -6,6 +6,8 @@
  * telemetry.ts.
  */
 
+import { english, type Translate } from "./i18n/catalogs";
+
 /** The env var that turns usage counts off (0, false, off) or on in `npm run dev` (1). */
 export const TELEMETRY_ENV = "WIFI_HEATMAPPER_TELEMETRY";
 
@@ -47,39 +49,19 @@ export interface UsageCountsInfo {
 /** Plain-language explanation of why usage counts are off. */
 export function describeOffReason(
   reason: UsageCountsOffReason,
-  { desktopApp = false }: { desktopApp?: boolean } = {},
+  {
+    desktopApp = false,
+    t = english,
+  }: { desktopApp?: boolean; t?: Translate } = {},
 ): string {
-  switch (reason) {
-    case "env":
-      return `Off: ${TELEMETRY_ENV} is set to turn it off.`;
-    case "dnt":
-      return "Off: DO_NOT_TRACK is set on this computer.";
-    case "mock":
-      return desktopApp
-        ? "Off in mock mode: the measurements are made up, so nothing is counted."
-        : "Off in mock mode (WIFI_HEATMAPPER_MOCK): the measurements are made up, so nothing is counted.";
-    case "ci":
-      return "Off: CI is set, so this looks like an automated test run.";
-    case "dev":
-      return `Off in the development server (npm run dev). Set ${TELEMETRY_ENV}=1 to send them anyway.`;
-    case "test":
-      return "Off while tests run.";
-    case "setting":
-      return "Off: you turned it off here.";
-  }
+  const key = reason === "mock" && desktopApp ? "mockApp" : reason;
+  return t(`usage.off.${key}`, { variable: TELEMETRY_ENV });
 }
 
 /** Reasons the Settings toggle can't change: an env var or the mode decides. */
 export function isLockedOff(reason: UsageCountsOffReason | null): boolean {
   return reason !== null && reason !== "setting";
 }
-
-/** Why usage counts exist, in the developer's words (Settings). */
-export const USAGE_COUNTS_WHY =
-  "I build wifi-heatmapper on my own, and I only keep working on it if people actually use it. Anonymous counts of installs, app starts and measurements tell me that, and honestly keep me motivated.";
-
-export const USAGE_COUNTS_PROMISE =
-  "Nothing identifies you: no IP address is stored, and no network names or results are sent. You can turn it off any time.";
 
 /** The guide page that lists everything that is sent. */
 export const PRIVACY_DOC_PATH = "docs/privacy";

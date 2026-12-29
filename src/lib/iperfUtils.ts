@@ -35,22 +35,32 @@ export const defaultIperfCommands: IperfCommands = {
 const isDownload = (test: IperfTest) => test.endsWith("Download");
 const isUdp = (test: IperfTest) => test.startsWith("udp");
 
-/** The options the app sets itself, with what each one does. */
-const MANAGED_OPTIONS: Record<string, string> = {
-  "-c": "the server, from Settings",
-  "--client": "the server, from Settings",
-  "-p": "the port, from the server address",
-  "--port": "the port, from the server address",
-  "-t": "the test duration, from Settings",
-  "--time": "the test duration, from Settings",
-  "-J": "the JSON output the app reads",
-  "--json": "the JSON output the app reads",
-  "-R": "download or upload, by test",
-  "--reverse": "download or upload, by test",
-  "-u": "TCP or UDP, by test",
-  "--udp": "TCP or UDP, by test",
-  "-s": "server mode",
-  "--server": "server mode",
+/** What the options the app sets itself do. */
+const MANAGED = {
+  server: "the server, from Settings",
+  port: "the port, from the server address",
+  duration: "the test duration, from Settings",
+  json: "the JSON output the app reads",
+  direction: "download or upload, by test",
+  protocol: "TCP or UDP, by test",
+  serverMode: "server mode",
+};
+
+const MANAGED_OPTIONS: Record<string, keyof typeof MANAGED> = {
+  "-c": "server",
+  "--client": "server",
+  "-p": "port",
+  "--port": "port",
+  "-t": "duration",
+  "--time": "duration",
+  "-J": "json",
+  "--json": "json",
+  "-R": "direction",
+  "--reverse": "direction",
+  "-u": "protocol",
+  "--udp": "protocol",
+  "-s": "serverMode",
+  "--server": "serverMode",
 };
 
 /** The fixed part of a test's command, for display: `iperf3 -c ...`. */
@@ -93,23 +103,46 @@ export function iperfArgs(
   ];
 }
 
+/** Why extra options can't be used; `option` is the one the app sets. */
+export type IperfArgsProblem =
+  | { code: "tooMany" | "tooLong" | "lineBreak" }
+  | { code: keyof typeof MANAGED; option: string };
+
 /** Why these extra options can't be used, or null. */
-export function iperfArgsProblem(args: readonly string[]): string | null {
-  if (args.length > 40) return "has too many options";
+export function findIperfArgsProblem(
+  args: readonly string[],
+): IperfArgsProblem | null {
+  if (args.length > 40) return { code: "tooMany" };
   for (const arg of args) {
-    if (arg.length > 200) return "has an option that is too long";
-    if (/[\0\r\n]/.test(arg)) return "has a line break in an option";
+    if (arg.length > 200) return { code: "tooLong" };
+    if (/[\0\r\n]/.test(arg)) return { code: "lineBreak" };
     // --long or --long=value; -x, -xvalue or -xy (the first letter counts)
-    const name = arg.startsWith("--")
+    const option = arg.startsWith("--")
       ? arg.split("=")[0]
       : /^-[A-Za-z]/.test(arg)
         ? arg.slice(0, 2)
         : "";
-    if (name && MANAGED_OPTIONS[name]) {
-      return `sets ${name} (${MANAGED_OPTIONS[name]}), which the app sets itself`;
+    if (option && MANAGED_OPTIONS[option]) {
+      return { code: MANAGED_OPTIONS[option], option };
     }
   }
   return null;
+}
+
+/** findIperfArgsProblem() in English, for the API's answers and the log. */
+export function iperfArgsProblem(args: readonly string[]): string | null {
+  const problem = findIperfArgsProblem(args);
+  if (!problem) return null;
+  switch (problem.code) {
+    case "tooMany":
+      return "has too many options";
+    case "tooLong":
+      return "has an option that is too long";
+    case "lineBreak":
+      return "has a line break in an option";
+    default:
+      return `sets ${problem.option} (${MANAGED[problem.code]}), which the app sets itself`;
+  }
 }
 
 /* ---------- options as text (the Settings field) ---------- */

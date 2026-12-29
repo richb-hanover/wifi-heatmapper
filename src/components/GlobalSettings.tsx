@@ -16,6 +16,7 @@ import {
   migrateLocalStorageToFiles,
 } from "../lib/localStorageMigration";
 import { toast } from "./ui/use-toast";
+import { pageT } from "@/lib/i18n/client";
 import { onMeasurementEvent } from "../lib/measurement-events";
 import {
   HeatmapSettings,
@@ -171,8 +172,9 @@ async function sendOrReport(
     if (isShown()) {
       toast({
         variant: "destructive",
-        title:
-          op.kind === "load" ? "Could not read the survey" : "Change not saved",
+        title: pageT()(
+          op.kind === "load" ? "survey.readFailed" : "survey.notSaved",
+        ),
         description: err instanceof Error ? err.message : String(err),
       });
     }
@@ -342,8 +344,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
           const count = await migrateLocalStorageToFiles();
           if (count > 0) {
             toast({
-              title: "Survey data migrated",
-              description: `Moved ${count} survey(s) from browser storage into data/surveys/ as JSON files.`,
+              title: pageT()("survey.migrated"),
+              description: pageT()("survey.migratedBody", { count }),
             });
           }
         }

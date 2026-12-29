@@ -13,6 +13,7 @@
  * and the status carry its id. A start with an empty sudoerPassword (the
  * MCP server's) uses the password the Settings tab gave the server.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import {
   currentJob,
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
   const job = getJob(id);
   return job
     ? NextResponse.json(job)
-    : jsonError(404, `No measurement "${id}"`);
+    : jsonError(404, say("server.noMeasurement", { id }));
 }
 
 export async function POST(req: NextRequest) {
@@ -69,14 +70,10 @@ export async function POST(req: NextRequest) {
       settings,
     });
     if (!started.ok) {
-      return NextResponse.json(
-        {
-          error: "A measurement is already running. Wait for it to finish.",
-          jobId: started.running.id,
-          job: started.running,
-        },
-        { status: 409 },
-      );
+      return jsonError(409, say("server.busy"), {
+        jobId: started.running.id,
+        job: started.running,
+      });
     }
     return NextResponse.json({ jobId: started.job.id, job: started.job });
   }
@@ -95,9 +92,9 @@ export async function POST(req: NextRequest) {
       const job = await saveNoSignal(body.data.jobId);
       return job
         ? NextResponse.json({ job })
-        : jsonError(409, "This spot can't be saved as no signal any more.");
+        : jsonError(409, say("server.notNoSignal"));
     } catch (err) {
-      return storeErrorResponse(err, "The point could not be saved");
+      return storeErrorResponse(err, say("server.pointNotSaved"));
     }
   }
 

@@ -99,6 +99,7 @@ src/instrumentation.ts  runs once when the server starts (seeds floor plans, mig
 __tests__/              Vitest unit tests + fixtures of real command output
 e2e/                    Playwright tests
 assets/floorplans/      floor plans bundled with the app
+locales/                the app's text: en.json, and notes for translators
 data/localization/      label tables for localized `netsh` output (Windows)
 docs/guide/             the user guide, also published on the website
 docs/dev/               architecture, desktop app, to-do
@@ -125,6 +126,36 @@ Platform code implements the `WifiActions` interface in `types.ts`. Parsers
 for command output are pure functions with fixtures under `__tests__/data`;
 when you add support for a new OS version or language, add a fixture and a
 test rather than a mock.
+
+## Text and translations
+
+Everything the app shows comes from `locales/en.json`. `src/lib/i18n/` is a
+small `t()` without a library: named `{placeholders}`, plural forms picked by
+`count` (`{ "one": ..., "other": ... }`), and English for any message another
+language lacks. An unknown key is a type error.
+
+- In a component use `useT()`; in browser code outside React, `pageT()`. For
+  a sentence with a link or code in it, use `<T k="..." tags={{ link: ... }} />`.
+- One message is a whole sentence. Don't join fragments or add an "s".
+- If a message is ambiguous on its own (is "Download" a button or a speed?),
+  explain it in `locales/en.notes.json`, under the same key.
+- Dates use `useDateLocale()`, decimals `toFixedIn()`. English keeps following
+  the system's region.
+- The server speaks English everywhere: logs, reports, the MCP server and
+  checks such as `needsSudoPassword()`. `say("server.key", values)` returns
+  that English and remembers the key, `jsonError()` and the measurement events
+  send it along as `refs`, and the page translates it with `tell()`. Text from
+  the operating system or iperf3 has no key and is shown as it is.
+
+The language is the one chosen in Settings (a cookie, set by
+`PUT /api/language`), else the system's (the desktop app passes it in
+`WIFI_HEATMAPPER_LOCALE`) or the browser's, else English.
+
+To add a language, copy `locales/en.json` to `locales/<code>.json`, translate
+it, and add the code to `src/lib/i18n/catalogs.ts` and
+`desktop/src-tauri/src/i18n.rs` (the menu and start page). The picker in
+Settings shows up once there are two languages. This has nothing to do with
+`data/localization/`, which is for reading `netsh` output on Windows.
 
 ## Writing e2e tests
 

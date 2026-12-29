@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/use-toast";
 import { getSurveyExport } from "@/lib/fileHandler";
 import { downloadText } from "@/lib/exportCsv";
 import { sanitizeFilename } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Downloads the survey as the server has it saved (points and settings,
@@ -15,7 +16,7 @@ export function ExportSurveyButton({
   floorplan,
   variant = "outline",
   className,
-  children = "Export JSON",
+  children,
   testId = "export-json",
 }: {
   floorplan: string;
@@ -24,16 +25,15 @@ export function ExportSurveyButton({
   children?: React.ReactNode;
   testId?: string;
 }) {
+  const t = useT();
   const exportJson = async () => {
     const survey = await getSurveyExport(floorplan).catch(() => undefined);
     if (!survey) {
       toast({
         variant: "destructive",
-        title: "Could not export the survey",
+        title: t("export.failed"),
         description:
-          survey === null
-            ? "Nothing is saved for this floor plan yet."
-            : "The app did not answer. Try again.",
+          survey === null ? t("export.nothing") : t("error.noAnswer"),
       });
       return;
     }
@@ -44,9 +44,8 @@ export function ExportSurveyButton({
     );
     if (!survey.floorplanImage) {
       toast({
-        title: "Exported without the floor plan",
-        description:
-          "Its image is missing, too large or not a PNG, JPEG or WebP. The file has the points and settings only.",
+        title: t("export.noImage"),
+        description: t("export.noImageBody"),
       });
     }
   };
@@ -60,10 +59,10 @@ export function ExportSurveyButton({
       onClick={() => void exportJson()}
       disabled={!floorplan}
       data-testid={testId}
-      title="The points, settings and floor plan image in one file"
+      title={t("export.hint")}
     >
       {variant === "outline" && <Download className="h-3.5 w-3.5" />}
-      {children}
+      {children ?? t("export.json")}
     </Button>
   );
 }

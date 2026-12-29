@@ -2,13 +2,19 @@
  * api-helpers.ts - shared bits of the survey route handlers (route files
  * may only export HTTP methods, so these live here).
  */
+import { refsFor, say } from "@/lib/i18n/say";
 import { NextResponse } from "next/server";
 import type { z } from "zod";
 import { describeIssues } from "./schema";
 import { SurveyChangeError, SurveyFileError } from "./survey-store";
 
-export function jsonError(status: number, error: string) {
-  return NextResponse.json({ error }, { status });
+/** An error answer; `refs` lets the page translate it (i18n/say.ts). */
+export function jsonError(
+  status: number,
+  error: string,
+  more: Record<string, unknown> = {},
+) {
+  return NextResponse.json({ error, ...refsFor(error), ...more }, { status });
 }
 
 /** Parse a JSON body with a (strict) schema; a 400 answer if it doesn't fit. */
@@ -79,7 +85,10 @@ export function storeErrorResponse(err: unknown, what: string) {
   if (err instanceof SurveyChangeError)
     return jsonError(err.status, err.message);
   if (err instanceof SurveyFileError) {
-    return jsonError(500, `${what}: ${err.message}. Fix or delete the file.`);
+    return jsonError(
+      500,
+      say("server.fileProblem", { what, reason: err.message }),
+    );
   }
-  return jsonError(500, `${what}: ${err}`);
+  return jsonError(500, say("server.problem", { what, reason: String(err) }));
 }

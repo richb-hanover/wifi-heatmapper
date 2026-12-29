@@ -24,11 +24,16 @@ WiFi Heatmapper.app / .exe / .AppImage
 On launch the shell picks a free port on 127.0.0.1, starts
 `node server-entry.mjs` with `cwd` set to the server directory,
 `WIFI_HEATMAPPER_DATA_DIR` set to the platform app-data folder (the bundle is
-read-only) and `WIFI_HEATMAPPER_RESOURCES_DIR` set to the server directory,
+read-only), `WIFI_HEATMAPPER_RESOURCES_DIR` set to the server directory and
+`WIFI_HEATMAPPER_LOCALE` to the languages the user prefers (`fr-FR,en-US`),
 shows a small "starting" page, then navigates the window to the server.
 Quitting the app stops the server (and anything it is running); if the shell
 dies instead, the server sees its stdin close and exits. The full contract is
 in CONTRIBUTING.md ("Desktop app (development)").
+
+The menu and the "starting" page are in the system's language too
+(`src-tauri/src/i18n.rs`, the `desktop.*` messages of `locales/`). They don't
+follow a language chosen in Settings: the shell starts before there is a page.
 
 Sizes for 0.5.0 on Apple silicon: `.app` 167 MB, `.dmg` 52 MB. Most of it is
 the Node binary (108 MB uncompressed).

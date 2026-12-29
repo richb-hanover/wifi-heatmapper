@@ -4,6 +4,8 @@
  * place, so the same spots are compared. Pure functions.
  */
 import { pointNames } from "./survey-findings";
+import { english, type MessageKey, type Translate } from "./i18n/catalogs";
+import { toFixedIn } from "./i18n/format";
 import type { SurveyPoint } from "./types";
 
 /**
@@ -45,7 +47,8 @@ function median(values: number[]): number {
 
 /** "Signal: better at 6, worse at 1 (Hall), about the same at 2. Median ..." */
 function describe(
-  title: string,
+  t: Translate,
+  key: MessageKey,
   pairs: Pair[],
   /** above 0: better, below: worse, 0: about the same */
   change: (pair: Pair) => number,
@@ -56,19 +59,27 @@ function describe(
   const worse = pairs.filter((p) => change(p) < 0);
   const same = pairs.length - better.length - worse.length;
   const parts = [
-    better.length > 0 && `better at ${better.length}`,
+    better.length > 0 && t("change.better", { count: better.length }),
     worse.length > 0 &&
-      `worse at ${worse.length} (${pointNames(worse.map((p) => p.point))})`,
-    same > 0 && `about the same at ${same}`,
+      t("change.worse", {
+        count: worse.length,
+        names: pointNames(
+          worse.map((p) => p.point),
+          t,
+        ),
+      }),
+    same > 0 && t("change.same", { count: same }),
   ].filter(Boolean);
   const before = format(median(pairs.map((p) => p.before)));
   const after = format(median(pairs.map((p) => p.after)));
-  return [`${title}: ${parts.join(", ")}. Median ${before} → ${after}.`];
+  return [t(key, { changes: parts.join(", "), before, after })];
 }
 
 /** Compare the points in use; null if no reading was kept. */
 export function compareReadings(
   surveyPoints: readonly SurveyPoint[],
+  t: Translate = english,
+  locale = "en",
 ): Comparison | null {
   const kept = surveyPoints.filter((p) => p.isEnabled && p.before);
   if (kept.length === 0) return null;
@@ -98,7 +109,8 @@ export function compareReadings(
     again: again.length,
     findings: [
       ...describe(
-        "Signal",
+        t,
+        "change.signal",
         signal,
         ({ before, after }) =>
           Math.abs(after - before) >= SIGNAL_CHANGE_PERCENT
@@ -107,7 +119,8 @@ export function compareReadings(
         (v) => `${Math.round(v)}%`,
       ),
       ...describe(
-        "Download speed",
+        t,
+        "change.speed",
         speed,
         ({ before, after }) =>
           Math.abs(after - before) >= SPEED_CHANGE_MBPS &&
@@ -115,7 +128,10 @@ export function compareReadings(
             SPEED_CHANGE_RATIO * Math.min(before, after)
             ? after - before
             : 0,
-        (v) => `${v < 10 ? Number(v.toFixed(1)) : Math.round(v)} Mbps`,
+        (v) => {
+          const digits = v < 10 && Number(v.toFixed(1)) % 1 !== 0 ? 1 : 0;
+          return `${toFixedIn(locale, digits ? v : Math.round(v), digits)} Mbps`;
+        },
       ),
     ],
   };

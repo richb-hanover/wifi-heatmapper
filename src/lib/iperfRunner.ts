@@ -1,4 +1,5 @@
 import "server-only";
+import { say } from "@/lib/i18n/say";
 import {
   PartialHeatmapSettings,
   IperfResults,
@@ -62,8 +63,8 @@ function arrayAverage(arr: number[]): number {
 }
 
 const PENDING = "-/- Mbps";
-const OFF = "Off";
-const SKIPPED = "Skipped";
+const OFF = say("server.off");
+const SKIPPED = say("server.skipped");
 
 /** What one measurement shows while it runs (one per measurement). */
 type Display = {
@@ -137,8 +138,8 @@ async function scanNearby(
   if (nearby.length) return { nearby };
   return {
     reason: scan.SSIDs.length
-      ? "The scan found networks, but the system hides their addresses (on macOS, allow Location access for the Wi-Fi helper)."
-      : "The scan found no networks.",
+      ? say("server.scanHidden")
+      : say("server.scanEmpty"),
   };
 }
 
@@ -181,7 +182,7 @@ export async function runSurveyTests(
   const mode = plan.signalOnly ? "signal" : "speed";
   const udpTests = settings.udpTests !== false;
   const display: Display = {
-    header: "Measurement beginning",
+    header: say("server.beginning"),
     strength: "-",
     tcp: mode === "signal" ? OFF : plan.warning ? SKIPPED : PENDING,
     udp:
@@ -202,7 +203,7 @@ export async function runSurveyTests(
     const wifiRssis: number[] = []; // dBm, as the OS reports it
     const wifiNoises: (number | null | undefined)[] = []; // dBm, if reported
 
-    let measuringHeader = "Measuring Wi-Fi";
+    let measuringHeader = say("server.measuring");
     display.header = measuringHeader;
 
     const readWifi = async (): Promise<WifiResults> => {
@@ -210,7 +211,7 @@ export async function runSurveyTests(
       throwIfAborted(signal);
       notConnected = resp.notConnected === true;
       if (resp.reason != "" || resp.SSIDs.length === 0) {
-        throw new Error(resp.reason || "No Wi-Fi information returned.");
+        throw new Error(resp.reason || say("server.noInfo"));
       }
       rememberNetworks(resp.SSIDs);
       wifiStrengths.push(resp.SSIDs[0].signalStrength);
@@ -230,7 +231,7 @@ export async function runSurveyTests(
       type: TestType,
     ): Promise<IperfTestProperty | null> => {
       if (!runSpeed) return null;
-      display.header = `Testing ${dir === "Down" ? "download" : "upload"} speed${type === "UDP" ? " (UDP)" : ""}`;
+      display.header = say(`server.testing${type}${dir}`);
       send();
       try {
         return await runSingleTest(server, duration, dir, type, cmds, signal);
@@ -264,17 +265,19 @@ export async function runSurveyTests(
     // point is still saved, without the scan.
     let nearby: NearbyNetwork[] | undefined;
     if (settings.scanNearby === true) {
-      display.header = "Scanning access points";
-      display.nearby = "Scanning";
+      display.header = say("server.scanning");
+      display.nearby = say("server.scanningShort");
       send();
       const scan = await scanNearby(settings, signal);
       if ("reason" in scan) {
         logger.warn(`Scan of access points failed: ${scan.reason}`);
-        display.nearby = "Failed";
+        display.nearby = say("server.scanFailed");
         display.nearbyNote = scan.reason;
       } else {
         nearby = scan.nearby;
-        display.nearby = `${nearby.length} access point${nearby.length === 1 ? "" : "s"}`;
+        display.nearby = say("server.accessPoints", {
+          count: nearby.length,
+        });
       }
       display.header = measuringHeader;
       send();
@@ -287,7 +290,7 @@ export async function runSurveyTests(
     // (macOS hides it without Location access: "<redacted>")
     const ssidName = wifiDataBefore.ssid ?? "";
     if (ssidName && !ssidName.includes("redacted")) {
-      measuringHeader = `Measuring Wi-Fi (${ssidName})`;
+      measuringHeader = say("server.measuringNetwork", { network: ssidName });
       display.header = measuringHeader;
     }
 
@@ -306,12 +309,10 @@ export async function runSurveyTests(
     const wifiDataAfter = await readWifi();
 
     if (!wifiDataIsConsistent(wifiDataBefore, wifiDataAfter)) {
-      throw new Error(
-        "Wi-Fi connection changed during the measurement (different access point, band or channel). Stay in one place and try again.",
-      );
+      throw new Error(say("server.wifiChanged"));
     }
 
-    display.header = "Saving";
+    display.header = say("server.saving");
     send();
 
     const strength = arrayAverage(wifiStrengths);
@@ -357,7 +358,7 @@ async function runSingleTest(
 
   // host, host:port, [IPv6]:port or a bare IPv6 address
   const address = parseServerAddress(server);
-  if (!address) throw new Error(`Invalid speed test server "${server}"`);
+  if (!address) throw new Error(say("server.invalidServer", { server }));
   const port = address.port === null ? "" : String(address.port);
 
   const test: IperfTest = `${isUdp ? "udp" : "tcp"}${isDownload ? "Download" : "Upload"}`;

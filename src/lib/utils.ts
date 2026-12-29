@@ -3,6 +3,7 @@
  * or server code.
  */
 
+import { toFixedIn } from "./i18n/format";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import {
@@ -131,6 +132,7 @@ export const metricFormatter = (
   metric: MeasurementTestType,
   testType?: HeatmapProperty,
   showSignalStrengthAsPercentage?: boolean,
+  locale = "en",
 ): string => {
   if (metric === testTypes.snr || testType === "snr") {
     return `${Math.round(value)} dB`;
@@ -141,18 +143,20 @@ export const metricFormatter = (
       : `${Math.round(value)} dBm`;
   }
   if (testType === "bitsPerSecond") {
-    return `${toMbps(value)} Mbps`;
+    return `${toFixedIn(locale, value / 1000000, 2)} Mbps`;
   }
   if (testType === "jitterMs") {
-    return `${value.toFixed(4)} ms`;
+    return `${toFixedIn(locale, value, 4)} ms`;
   }
   if (testType === "packetLoss") {
-    return `${Number(value.toFixed(value < 1 ? 2 : 1))}%`;
+    const loss = Number(value.toFixed(value < 1 ? 2 : 1));
+    const digits = String(loss).split(".")[1]?.length ?? 0;
+    return `${toFixedIn(locale, loss, digits)}%`;
   }
   if (testType === "retransmits") {
     return Math.round(value).toString();
   }
-  return value.toFixed(2);
+  return toFixedIn(locale, value, 2);
 };
 
 /**

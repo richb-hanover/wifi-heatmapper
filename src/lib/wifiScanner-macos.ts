@@ -1,3 +1,4 @@
+import { say } from "@/lib/i18n/say";
 import {
   PartialHeatmapSettings,
   WifiResults,
@@ -128,15 +129,16 @@ export class MacOSWifiActions implements WifiActions {
     // CoreWLAN, through the helper, can scan; wdutil can't.
     if (fresh) {
       if (!this.useHelper && !(await this.tryHelper())) {
-        response.reason =
-          "Scanning access points on macOS needs the Wi-Fi helper (it comes with the desktop app).";
+        response.reason = say("server.scanNeedsHelper");
         return response;
       }
       try {
         const scan = parseHelperScan(await runMacosHelper("scan"));
         response.SSIDs = scan.networks;
       } catch (err) {
-        response.reason = `Cannot scan for access points: ${err instanceof Error ? err.message : String(err)}`;
+        response.reason = say("server.cantScan", {
+          error: err instanceof Error ? err.message : String(err),
+        });
       }
       return response;
     }
@@ -195,7 +197,7 @@ export class MacOSWifiActions implements WifiActions {
       } catch (err) {
         logger.warn(`Wi-Fi helper failed: ${err}`);
         if (!settings.sudoerPassword) {
-          response.reason = `Can't getWifi: ${err}`;
+          response.reason = say("server.cantGetWifi", { error: String(err) });
           return response;
         }
         // fall through to wdutil, which works with the sudo password
@@ -215,7 +217,7 @@ export class MacOSWifiActions implements WifiActions {
       }
       response.SSIDs.push(netInfo);
     } catch (err) {
-      return failedReading(err, "Can't getWifi: ");
+      return failedReading(err, "server.cantGetWifi");
     }
     return response;
   }

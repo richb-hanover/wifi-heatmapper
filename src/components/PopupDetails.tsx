@@ -17,7 +17,9 @@ import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { AlertDialogModal } from "@/components/AlertDialogModal";
 import { getColorAt, objectToRGBAString } from "@/lib/utils-gradient";
+import { toFixedIn } from "@/lib/i18n/format";
 import { networkName } from "@/lib/nearby-networks";
+import { useDateLocale, useLocale, useT } from "@/lib/i18n/client";
 
 interface PopupDetailsProps {
   point: SurveyPoint | null;
@@ -41,6 +43,9 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
   onMeasureAgain,
   onClose,
 }) => {
+  const t = useT();
+  const locale = useLocale();
+  const dateLocale = useDateLocale();
   if (!point) return null;
 
   const wifi = point.wifiData;
@@ -53,23 +58,23 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
 
   // a test that did not run is null ("—"); a measured 0 shows as 0.0
   const mbps = (test: IperfTestProperty | null) =>
-    test ? (test.bitsPerSecond / 1_000_000).toFixed(1) : "—";
+    test ? toFixedIn(locale, test.bitsPerSecond / 1_000_000, 1) : "—";
   const noise = validNoise(wifi.noise);
   const snr = snrOf(wifi);
   const hasIperf = hasSpeedData(point);
 
   const rows: [string, React.ReactNode][] = [
     [
-      "Signal",
+      t("point.signal"),
       isNoSignal(wifi)
-        ? "No signal"
+        ? t("point.noSignal")
         : `${wifi.signalStrength}% (${wifi.rssi} dBm)`,
     ],
-    ["Noise", noise === null ? "—" : `${noise} dBm`],
-    ["Signal-to-noise", snr === null ? "—" : `${snr} dB`],
-    ["Network", wifi.ssid || "not available"],
+    [t("point.noise"), noise === null ? "—" : `${noise} dBm`],
+    [t("point.snr"), snr === null ? "—" : `${snr} dB`],
+    [t("point.network"), wifi.ssid || t("point.notAvailable")],
     [
-      "Access point",
+      t("point.ap"),
       wifi.bssid || apName ? (
         <ApChip
           key="ap"
@@ -82,30 +87,35 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
           {apName ?? formatMacAddress(wifi.bssid)}
         </ApChip>
       ) : (
-        "not available"
+        t("point.notAvailable")
       ),
     ],
     [
-      "Channel",
-      wifi.channel ? `${wifi.channel} (${wifi.band} GHz)` : "not available",
+      t("point.channel"),
+      wifi.channel
+        ? `${wifi.channel} (${wifi.band} GHz)`
+        : t("point.notAvailable"),
     ],
   ];
   if (hasIperf) {
     const { tcpDownload, tcpUpload, udpDownload, udpUpload } = point.iperfData;
     rows.push([
-      "Download / upload",
+      t("point.speeds"),
       `${mbps(tcpDownload)} / ${mbps(tcpUpload)} Mbps`,
     ]);
     if (udpDownload || udpUpload) {
       rows.push([
-        "Fixed rate (UDP)",
+        t("point.udp"),
         `${mbps(udpDownload)} / ${mbps(udpUpload)} Mbps`,
       ]);
     }
   } else {
-    rows.push(["Speed", "not measured"]);
+    rows.push([t("point.speed"), t("point.notMeasured")]);
   }
-  rows.push(["Measured", new Date(point.timestamp).toLocaleString()]);
+  rows.push([
+    t("point.measured"),
+    new Date(point.timestamp).toLocaleString(dateLocale),
+  ]);
 
   return (
     <div
@@ -131,7 +141,7 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("common.close")}
           className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
         >
           <X className="h-4 w-4" />
@@ -151,14 +161,13 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
           data-testid="point-nearby"
         >
           <summary className="cursor-pointer text-muted-foreground">
-            {point.nearby.length} access point
-            {point.nearby.length === 1 ? "" : "s"} in range
+            {t("point.inRange", { count: point.nearby.length })}
           </summary>
           <ul className="tabular mt-1.5 grid max-h-36 gap-0.5 overflow-y-auto">
             {point.nearby.map((n) => (
               <li key={n.bssid} className="flex justify-between gap-2">
                 <span className="truncate">
-                  {apNameFor(n.bssid, apMapping) ?? networkName(n.ssid)}
+                  {apNameFor(n.bssid, apMapping) ?? networkName(n.ssid, t)}
                 </span>
                 <span className="shrink-0 text-muted-foreground">
                   {n.band ? `${n.band} GHz · ` : ""}
@@ -176,25 +185,25 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
             onCheckedChange={(v) =>
               surveyPointActions.update(point, { isEnabled: v })
             }
-            aria-label="Use this point in heat maps"
+            aria-label={t("point.useThis")}
           />
-          {point.isEnabled ? "Used in heat maps" : "Ignored"}
+          {point.isEnabled ? t("point.used") : t("point.ignored")}
         </label>
         <Button
           variant="outline"
           size="sm"
           disabled={measuring}
           onClick={() => onMeasureAgain(point)}
-          title="Stand at this point first. The new reading replaces this one."
+          title={t("point.againHint")}
           data-testid="point-measure-again"
         >
           <RotateCw className="h-3.5 w-3.5" />
-          Measure again
+          {t("point.measureAgain")}
         </Button>
         <AlertDialogModal
-          title={`Delete ${pointName(point)}?`}
-          description="The measurement is removed from this survey. This cannot be undone."
-          confirmLabel="Delete point"
+          title={t("point.deleteTitle", { name: pointName(point) })}
+          description={t("point.deleteBody")}
+          confirmLabel={t("point.delete")}
           destructive
           onCancel={() => {}}
           onConfirm={() => {
@@ -208,7 +217,7 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
             className="text-destructive hover:text-destructive"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Delete
+            {t("common.delete")}
           </Button>
         </AlertDialogModal>
       </div>

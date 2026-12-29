@@ -3,13 +3,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SettingsProvider } from "@/components/GlobalSettings";
 import { Toaster } from "@/components/ui/toaster";
+import { translator } from "@/lib/i18n/catalogs";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { chosenLocale, requestLocale } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "WiFi Heatmapper",
-  description:
-    "Measure Wi-Fi signal strength, and optionally speed, around your home or office and draw heat maps on your floor plan.",
-  icons: { icon: "/favicon.ico" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = translator(await requestLocale());
+  return {
+    title: "WiFi Heatmapper",
+    description: t("app.description"),
+    icons: { icon: "/favicon.ico" },
+  };
+}
 
 /**
  * Applies the saved theme before first paint so there is no flash.
@@ -17,19 +22,22 @@ export const metadata: Metadata = {
  */
 const themeScript = `(function(){try{var t=localStorage.getItem("wifi-heatmapper-theme");var d=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await requestLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <SettingsProvider>{children}</SettingsProvider>
-        <Toaster />
+        <LocaleProvider locale={locale} chosen={await chosenLocale()}>
+          <SettingsProvider>{children}</SettingsProvider>
+          <Toaster />
+        </LocaleProvider>
       </body>
     </html>
   );

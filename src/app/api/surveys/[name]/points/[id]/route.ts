@@ -4,6 +4,7 @@
  * A label is trimmed, at most 60 characters; "" removes it. Returns the
  * survey; 404 if there is no such point.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import * as store from "@/lib/survey-store";
 import { pointPatchSchema } from "@/lib/schema";
@@ -22,11 +23,12 @@ export async function PATCH(request: NextRequest, { params }: Context) {
     // throwing before anything is written: a missing survey stays missing
     const survey = await store.mutate(name, (s) => {
       const next = updatePoint(s, id, body.data);
-      if (!next) throw new store.SurveyChangeError(`No point "${id}"`, 404);
+      if (!next)
+        throw new store.SurveyChangeError(say("server.noPoint", { id }), 404);
       return next;
     });
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to change the point");
+    return storeErrorResponse(err, say("server.cantChangePoint"));
   }
 }

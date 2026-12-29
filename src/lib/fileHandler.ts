@@ -17,6 +17,7 @@
  *
  * Each function throws SurveyApiError when the server refuses.
  */
+import { serverError } from "@/lib/i18n/client";
 import type {
   HeatmapSettings,
   NewSurveyPoint,
@@ -47,9 +48,7 @@ async function call<T = SurveyDocument>(
   const body = await response.json().catch(() => null);
   if (!response.ok) {
     const message =
-      body && typeof body.error === "string"
-        ? body.error
-        : `${response.status} ${response.statusText}`;
+      serverError(body) ?? `${response.status} ${response.statusText}`;
     throw new SurveyApiError(message, response.status);
   }
   return body as T;

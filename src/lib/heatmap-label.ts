@@ -1,5 +1,6 @@
 import type { HeatmapProperty, MeasurementTestType } from "./types";
 import { metricFormatter, percentageToRssi } from "./utils";
+import { english, type Translate } from "./i18n/catalogs";
 
 /** The text a point's label shows, in the units of the map's legend. */
 export function pointValueText(
@@ -7,16 +8,18 @@ export function pointValueText(
   metric: MeasurementTestType,
   property: HeatmapProperty,
   asPercentage: boolean,
+  t: Translate = english,
+  locale = "en",
 ): string {
   // 0% is nothing heard (or -100 dBm and below), not a dBm reading
   if (metric === "signalStrength" && !asPercentage && value <= 0) {
-    return "No signal";
+    return t("point.noSignal");
   }
   const shown =
     metric === "signalStrength" && !asPercentage
       ? percentageToRssi(value)
       : value;
-  return metricFormatter(shown, metric, property, asPercentage);
+  return metricFormatter(shown, metric, property, asPercentage, locale);
 }
 
 /**

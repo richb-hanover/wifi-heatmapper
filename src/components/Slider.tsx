@@ -2,6 +2,7 @@ import React from "react";
 import * as Slider from "@radix-ui/react-slider";
 import { PopoverHelper } from "@/components/PopoverHelpText";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 interface HeatmapSliderProps {
   value: number;
@@ -17,15 +18,16 @@ export function HeatmapSlider({
   onChange,
   onReset,
 }: HeatmapSliderProps) {
+  const t = useT();
   return (
     <div className="space-y-2" data-testid="radius-control">
       <div className="flex items-center gap-1.5">
         <label htmlFor="radius" className="text-sm font-medium">
-          Radius
+          {t("radius.title")}
         </label>
-        <PopoverHelper text="How far each measurement reaches. Increase it until neighbouring spots merge into one surface; decrease it to see more detail. The automatic value is based on how spread out your points are." />
+        <PopoverHelper text={t("radius.help")} />
         <span className="tabular ml-auto text-sm text-muted-foreground">
-          {value} px{isAuto ? " (auto)" : ""}
+          {t(isAuto ? "radius.auto" : "radius.value", { value })}
         </span>
       </div>
       <Slider.Root
@@ -42,7 +44,7 @@ export function HeatmapSlider({
         </Slider.Track>
         <Slider.Thumb
           className="block h-4 w-4 rounded-full border-2 border-brand bg-white shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          aria-label="Radius of each heat spot"
+          aria-label={t("radius.thumb")}
         />
       </Slider.Root>
       {!isAuto && (
@@ -52,7 +54,7 @@ export function HeatmapSlider({
           className="h-auto p-0 text-xs"
           onClick={onReset}
         >
-          Back to automatic
+          {t("radius.reset")}
         </Button>
       )}
     </div>

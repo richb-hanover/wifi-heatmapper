@@ -1,3 +1,4 @@
+import type { MessageRefs } from "./i18n/say";
 import type { z } from "zod";
 import type {
   accessPointSchema,
@@ -139,6 +140,7 @@ export interface MacosHelperStatus {
   locationServicesEnabled?: boolean;
   prompted?: boolean; // POST only: the macOS prompt was shown
   error?: string;
+  refs?: MessageRefs; // for the page to translate the error
 }
 
 /** What the progress panel shows while measuring. */
@@ -182,6 +184,7 @@ export interface MeasurementEvent {
   replaces?: string; // measuring this point again: its id
   // "error" because Wi-Fi is not connected: can be saved as no signal
   notConnected?: boolean;
+  refs?: MessageRefs; // the texts above, for the page to translate
 }
 
 /** GET /api/start-task?action=status&id=<job id> */

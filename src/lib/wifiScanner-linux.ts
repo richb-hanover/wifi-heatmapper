@@ -1,3 +1,4 @@
+import { say } from "@/lib/i18n/say";
 import {
   PartialHeatmapSettings,
   WifiResults,
@@ -66,7 +67,7 @@ export class LinuxWifiActions implements WifiActions {
     }
 
     if (missingTools.length > 0) {
-      reason = `Missing required tools: ${missingTools.join(", ")}. Install them with your package manager (e.g., apt install iw).`;
+      reason = say("server.missingTools", { tools: missingTools.join(", ") });
       logger.error(reason);
     }
 
@@ -127,7 +128,7 @@ export class LinuxWifiActions implements WifiActions {
       logger.debug(`Local SSIDs: ${response.SSIDs.length}`);
       logger.debug(`Local SSIDs: ${JSON.stringify(response.SSIDs, null, 2)}`);
     } catch (err) {
-      response.reason = `Cannot get wifi info: ${err}`;
+      response.reason = say("server.cantGetInfo", { error: String(err) });
     }
     return response; // WifiScanResults which is array of WifiResults and error code
   }
@@ -208,10 +209,7 @@ async function readConnectedWifiLink(
 ): Promise<{ interfaceId: string; linkOutput: string }> {
   const { stdout } = await execAsync("iw", ["dev"]);
   const interfaces = parseIwInterfaces(stdout);
-  if (!interfaces.length)
-    throw new Error(
-      "No managed Wi-Fi interface found. Connect a Wi-Fi adapter and try again.",
-    );
+  if (!interfaces.length) throw new Error(say("server.noInterface"));
   let unreadable = false;
   let unclear = false; // iw said something other than "Not connected."
   const idle: string[] = [];
@@ -228,12 +226,9 @@ async function readConnectedWifiLink(
     else unclear = true;
   }
   if (unreadable) {
-    throw new Error(
-      "Cannot read Wi-Fi link information. Check Wi-Fi permissions or set the sudo password, then try again.",
-    );
+    throw new Error(say("server.cantReadLink"));
   }
-  const message =
-    "No connected Wi-Fi interface found. Connect to a Wi-Fi network and try again.";
+  const message = say("server.noConnection");
   if (unclear) throw new Error(message);
   if ((await Promise.all(idle.map(isSwitchedOff))).every(Boolean)) {
     throw new WifiOffError();
@@ -367,9 +362,7 @@ export function parseIwOutput(
   infoOutput: string,
 ): WifiResults {
   if (!hasIwConnection(linkOutput)) {
-    throw new Error(
-      "Wi-Fi is not connected. Connect to a Wi-Fi network and try again.",
-    );
+    throw new Error(say("server.notConnected"));
   }
   const networkInfo = getDefaultWifiResults();
   let hasSignal = false;
@@ -436,7 +429,7 @@ export function parseIwOutput(
     !hasSignal ||
     networkInfo.channel <= 0
   ) {
-    throw new Error("Incomplete Wi-Fi link information. Try measuring again.");
+    throw new Error(say("server.incompleteLink"));
   }
   // Always set signalStrength, too
   networkInfo.signalStrength = rssiToPercentage(networkInfo.rssi);

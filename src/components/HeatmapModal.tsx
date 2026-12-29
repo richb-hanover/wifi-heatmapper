@@ -10,7 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { ZoomPanViewport } from "@/components/ZoomPanViewport";
 import { useZoomPan } from "@/hooks/useZoomPan";
-import downloadImage from "@/lib/downloadImage";
+import downloadImage, { pngName } from "@/lib/downloadImage";
+import { useT } from "@/lib/i18n/client";
 
 type HeatmapModalProps = {
   src: string;
@@ -20,6 +21,7 @@ type HeatmapModalProps = {
 };
 
 export function HeatmapModal({ src, alt, open, onClose }: HeatmapModalProps) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[92vh] w-[min(96vw,1400px)] max-w-none overflow-auto p-4 sm:p-6">
@@ -28,12 +30,10 @@ export function HeatmapModal({ src, alt, open, onClose }: HeatmapModalProps) {
           <Button
             variant="outline"
             size="sm"
-            onClick={() =>
-              downloadImage(src, `${alt.replace(/[^\w]+/g, "_")}.png`)
-            }
+            onClick={() => downloadImage(src, pngName(alt))}
           >
             <Download className="h-3.5 w-3.5" />
-            Download PNG
+            {t("image.download")}
           </Button>
         </DialogHeader>
         {src ? (
@@ -41,7 +41,7 @@ export function HeatmapModal({ src, alt, open, onClose }: HeatmapModalProps) {
           <ZoomableImage key={src} src={src} alt={alt} />
         ) : (
           <p className="py-10 text-center text-sm text-muted-foreground">
-            No image to show.
+            {t("image.none")}
           </p>
         )}
       </DialogContent>

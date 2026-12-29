@@ -6,6 +6,7 @@
  * never stops the signal reading from being saved; the reason comes back
  * as a warning instead.
  */
+import { say } from "@/lib/i18n/say";
 import type { PartialHeatmapSettings } from "./types";
 import { execAsync } from "./server-utils";
 import { isMockMode } from "./app-info";
@@ -22,8 +23,7 @@ export interface SpeedTestPlan {
   warning: string;
 }
 
-export const IPERF3_MISSING =
-  "iperf3 is not installed on this computer, so the speed test was skipped. Install iperf3, or switch to signal only in Settings.";
+export const IPERF3_MISSING = say("server.iperfMissing");
 
 /** iperf3 --version, or null if it is not installed (mock: the scenario). */
 export async function iperf3Version(): Promise<string | null> {
@@ -55,20 +55,20 @@ export async function planSpeedTest(
 
   if (!parseServerAddress(settings.iperfServerAdrs)) {
     return skip(
-      `${badAddressReason(settings.iperfServerAdrs)} The speed test was skipped. Set the server in Settings, or switch to signal only.`,
+      say("server.skippedSetServer", {
+        reason: badAddressReason(settings.iperfServerAdrs),
+      }),
     );
   }
   if (!(settings.testDuration > 0)) {
-    return skip(
-      "The speed test duration must be at least 1 second. The speed test was skipped.",
-    );
+    return skip(say("server.badDuration"));
   }
   if (!(await iperf3Version())) {
     return skip(IPERF3_MISSING);
   }
   const reachable = await checkIperfServer(settings);
   if (reachable.reason) {
-    return skip(`${reachable.reason} The speed test was skipped.`);
+    return skip(say("server.skippedBecause", { reason: reachable.reason }));
   }
   return { run: true, signalOnly: false, warning: "" };
 }
@@ -84,5 +84,5 @@ export function speedTestFailedWarning(error: unknown): string {
       : "";
   const iperfError = /"error"\s*:\s*"([^"]+)"/.exec(`${stdout}\n${raw}`)?.[1];
   const detail = (iperfError ?? raw.split("\n")[0]).trim();
-  return `The speed test failed (${detail}). The signal reading was saved without speed.`;
+  return say("server.speedFailed", { detail });
 }

@@ -60,6 +60,9 @@ import { labelFontSize, pointValueText } from "@/lib/heatmap-label";
 import { accessPointName, drawAccessPointMarker } from "@/lib/access-points";
 import { withMarkerNames } from "@/lib/access-points";
 import { apNameFor } from "@/lib/apName";
+import type { MessageKey, Translate } from "@/lib/i18n/catalogs";
+import { intlLocale } from "@/lib/i18n/locale";
+import { T, useLocale, useT } from "@/lib/i18n/client";
 import {
   hasScans,
   networkName,
@@ -72,36 +75,25 @@ import {
 
 const logger = getLogger("Heatmaps");
 
-const metricTitles: Record<MeasurementTestType, string> = {
-  signalStrength: "Signal strength",
-  snr: "Signal-to-noise ratio",
-  tcpDownload: "Download speed",
-  tcpUpload: "Upload speed",
-  udpDownload: "Fixed-rate download (UDP)",
-  udpUpload: "Fixed-rate upload (UDP)",
-};
-
-const propertyTitles: Record<SpeedProperty, string> = {
-  bitsPerSecond: "Speed (Mbps)",
-  jitterMs: "Jitter, delay variation (ms)",
-  packetLoss: "Lost packets (%)",
-  retransmits: "Resent data (retransmits)",
-};
-
-const propertyNotes: Partial<Record<SpeedProperty, string>> = {
-  jitterMs: "fixed rate",
-  packetLoss: "fixed rate",
-  retransmits: "download",
+const propertyNotes: Partial<Record<SpeedProperty, MessageKey>> = {
+  jitterMs: "property.fixedRate",
+  packetLoss: "property.fixedRate",
+  retransmits: "property.download",
 };
 
 /** "Download speed (Mbps)", "Fixed-rate upload (UDP): lost packets (%)" */
 function speedMapTitle(
+  t: Translate,
   metric: MeasurementTestType,
   property: SpeedProperty,
 ): string {
+  const title = t(`metric.${metric}`);
   return property === "bitsPerSecond"
-    ? `${metricTitles[metric]} (Mbps)`
-    : `${metricTitles[metric]}: ${propertyTitles[property].toLowerCase()}`;
+    ? t("map.speed", { metric: title })
+    : t("map.detail", {
+        metric: title,
+        detail: t(`property.${property}.inTitle`),
+      });
 }
 
 const getAvailableProperties = (
@@ -129,9 +121,9 @@ const singleMapProperty: Partial<Record<MeasurementTestType, HeatmapProperty>> =
     snr: "snr",
   };
 
-const singleMapTitles: Partial<Record<HeatmapProperty, string>> = {
-  signalStrength: "Signal strength (%)",
-  snr: "Signal-to-noise ratio (dB)",
+const singleMapTitles: Partial<Record<HeatmapProperty, MessageKey>> = {
+  signalStrength: "map.signalStrength",
+  snr: "map.snr",
 };
 
 /** One map the gallery shows. */
@@ -152,13 +144,13 @@ type WantedMap = {
 };
 
 /** "Before: signal strength" while comparing, else the title alone. */
-const withWhen = (title: string, when: WantedMap["when"]) =>
-  when ? `${when === "before" ? "Before" : "After"}: ${title}` : title;
+const withWhen = (t: Translate, title: string, when: WantedMap["when"]) =>
+  when ? t(`map.${when}`, { title }) : title;
 
-const scanSplits: { value: ScanSplit; label: string }[] = [
-  { value: "best", label: "Best signal" },
-  { value: "band", label: "Per band" },
-  { value: "accessPoint", label: "Per access point" },
+const scanSplits: { value: ScanSplit; label: MessageKey }[] = [
+  { value: "best", label: "scan.best" },
+  { value: "band", label: "scan.band" },
+  { value: "accessPoint", label: "scan.accessPoint" },
 ];
 
 type HeatmapDatum = {
@@ -183,6 +175,8 @@ function drawPointValues(
   scale: number,
   backgroundOpacity: number,
   textColor: string,
+  t: Translate,
+  locale: string,
 ) {
   const font = labelFontSize(fontPx, scale);
   const padX = Math.round(font * 0.4);
@@ -192,7 +186,14 @@ function drawPointValues(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   for (const { x, y, value, signalStrength } of data) {
-    const text = pointValueText(value, metric, property, asPercentage);
+    const text = pointValueText(
+      value,
+      metric,
+      property,
+      asPercentage,
+      t,
+      locale,
+    );
     const width = ctx.measureText(text).width + padX * 2;
     const height = font + padY * 2;
     const cx = offsetX + x;
@@ -213,6 +214,8 @@ function drawPointValues(
  * (WebGL inverse-distance weighting, see docs/dev/architecture.md).
  */
 export function Heatmaps() {
+  const t = useT();
+  const locale = useLocale();
   const { settings, updateSettings } = useSettings();
   const points = settings.surveyPoints;
   // The memoization from here to renderHeatmap is on purpose, not for speed:
@@ -372,13 +375,14 @@ export function Heatmaps() {
             metric,
             property,
             asPercentage,
-          ).replace(".00 Mbps", " Mbps"),
+            locale,
+          ).replace(/[.,]00 Mbps/, " Mbps"),
           x + barWidth + fontPx * 0.8,
           ty,
         );
       }
     },
-    [asPercentage],
+    [asPercentage, locale],
   );
 
   const renderHeatmap = useCallback(
@@ -417,6 +421,8 @@ export function Heatmaps() {
               metric,
               property,
               asPercentage,
+              t,
+              locale,
             );
             return Math.max(max, measure.measureText(text).width);
           }, 0);
@@ -477,6 +483,8 @@ export function Heatmaps() {
           settings.pointValueScale,
           settings.pointValueOpacity,
           settings.pointValueColor,
+          t,
+          locale,
         );
       }
 
@@ -505,18 +513,18 @@ export function Heatmaps() {
       // caption so a downloaded image explains itself
       const unit = asPercentage ? "%" : "dBm";
       const title = w.include
-        ? `Scanned signal: ${w.title} (${unit})`
+        ? t("map.scannedUnit", { title: w.title, unit })
         : metric === "signalStrength"
-          ? `Signal strength (${unit})`
+          ? t("map.signalUnit", { unit })
           : property === "snr"
-            ? "Signal-to-noise ratio (dB)"
-            : speedMapTitle(metric, property as SpeedProperty);
+            ? t("map.snr")
+            : speedMapTitle(t, metric, property as SpeedProperty);
       ctx.fillStyle = "#14181f";
       ctx.font = `600 ${fontPx}px ui-sans-serif, system-ui, sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText(
-        withWhen(title, w.when),
+        withWhen(t, title, w.when),
         margin,
         margin + H + captionH / 2 + margin / 2,
       );
@@ -530,10 +538,10 @@ export function Heatmaps() {
                 (p) => p.timestamp,
               ),
             ),
-          ).toLocaleDateString()
+          ).toLocaleDateString(intlLocale(locale))
         : "";
       ctx.fillText(
-        `${settings.floorplanImageName}   ${data.length} point${data.length === 1 ? "" : "s"}   ${when}`,
+        `${settings.floorplanImageName}   ${t("ap.points", { count: data.length })}   ${when}`,
         margin + W,
         margin + H + captionH / 2 + margin / 2,
       );
@@ -557,6 +565,8 @@ export function Heatmaps() {
       asPercentage,
       enabledPoints,
       pointsBefore,
+      t,
+      locale,
     ],
   );
 
@@ -588,7 +598,7 @@ export function Heatmaps() {
       const single = singleMapProperty[metric];
       if (single) {
         if (single === "snr" && !hasNoise) continue;
-        add(heatmapKey(metric, single), metric, single, metricTitles[metric]);
+        add(heatmapKey(metric, single), metric, single, t(`metric.${metric}`));
       } else {
         if (!hasSpeed) continue;
         for (const property of selectedProperties) {
@@ -597,15 +607,18 @@ export function Heatmaps() {
               heatmapKey(metric, property),
               metric,
               property,
-              speedMapTitle(metric, property),
+              speedMapTitle(t, metric, property),
             );
           }
         }
       }
     }
     if (showScanned) {
-      const specs = scanMapSpecs(scanNetwork, scanSplit, (bssid) =>
-        apNameFor(bssid, apMapping),
+      const specs = scanMapSpecs(
+        scanNetwork,
+        scanSplit,
+        (bssid) => apNameFor(bssid, apMapping),
+        t,
       );
       for (const spec of specs) {
         const key = `scan-${spec.id}`;
@@ -631,6 +644,7 @@ export function Heatmaps() {
     scanSplit,
     apMapping,
     comparing,
+    t,
   ]);
 
   // Keep in-flight results as well as completed maps, so editing one scale
@@ -742,24 +756,21 @@ export function Heatmaps() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">Heat maps</h1>
-        <p className="text-sm text-muted-foreground">
-          Adjust the radius until the spots grow together, then download the
-          maps you need.
-        </p>
+        <h1 className="text-lg font-semibold">{t("tab.heatmaps")}</h1>
+        <p className="text-sm text-muted-foreground">{t("heatmaps.intro")}</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="space-y-6 lg:sticky lg:top-30 lg:self-start">
           <div>
-            <h2 className="mb-1.5 text-sm font-medium">Show</h2>
+            <h2 className="mb-1.5 text-sm font-medium">{t("heatmaps.show")}</h2>
             {Object.values(testTypes)
               .filter((metric) => singleMapProperty[metric])
               .map((metric) => {
                 const unavailable = metric === "snr" && !hasNoise;
                 return checkboxRow(
                   `metric-${metric}`,
-                  metricTitles[metric],
+                  t(`metric.${metric}`),
                   selectedMetrics.includes(metric) && !unavailable,
                   () => toggleMetric(metric),
                   undefined,
@@ -771,25 +782,24 @@ export function Heatmaps() {
                 className="mt-1 text-xs text-muted-foreground"
                 data-testid="snr-unavailable"
               >
-                Signal-to-noise ratio needs noise readings. macOS and some Linux
-                Wi-Fi drivers report them; Windows does not.
+                {t("heatmaps.noNoise")}
               </p>
             )}
             {anyScans &&
-              checkboxRow("metric-scanned", "Scanned signal", showScanned, () =>
+              checkboxRow("metric-scanned", t("scan.title"), showScanned, () =>
                 choose({ showScanned: !showScanned }),
               )}
             {hasSpeed ? (
               <>
                 <h3 className="mb-1 mt-3 text-xs font-medium text-muted-foreground">
-                  Speed
+                  {t("point.speed")}
                 </h3>
                 {Object.values(testTypes)
                   .filter((metric) => !singleMapProperty[metric])
                   .map((metric) =>
                     checkboxRow(
                       `metric-${metric}`,
-                      metricTitles[metric],
+                      t(`metric.${metric}`),
                       selectedMetrics.includes(metric),
                       () => toggleMetric(metric),
                     ),
@@ -801,13 +811,20 @@ export function Heatmaps() {
                   className="mt-3 text-xs text-muted-foreground"
                   data-testid="speed-maps-off"
                 >
-                  {settings.measureSpeed
-                    ? "Speed maps appear once a point has a speed reading. None has one yet: check the speed setup in "
-                    : "This survey measures signal only. To add speed maps, choose Signal and speed in "}
-                  <a href="#settings" className="prose-link">
-                    Settings
-                  </a>
-                  .
+                  <T
+                    k={
+                      settings.measureSpeed
+                        ? "heatmaps.noSpeedYet"
+                        : "heatmaps.signalOnly"
+                    }
+                    tags={{
+                      link: (text) => (
+                        <a href="#settings" className="prose-link">
+                          {text}
+                        </a>
+                      ),
+                    }}
+                  />
                 </p>
               )
             )}
@@ -815,13 +832,10 @@ export function Heatmaps() {
 
           {anyScans && showScanned && (
             <div className="space-y-2" data-testid="scanned-signal">
-              <h2 className="text-sm font-medium">Scanned signal</h2>
-              <p className="text-xs text-muted-foreground">
-                What every access point reaches, not only the one this computer
-                was connected to.
-              </p>
+              <h2 className="text-sm font-medium">{t("scan.title")}</h2>
+              <p className="text-xs text-muted-foreground">{t("scan.intro")}</p>
               <label className="grid gap-1 text-xs text-muted-foreground">
-                Network
+                {t("point.network")}
                 <select
                   className="h-8 rounded-md border border-input bg-surface px-2 text-sm text-foreground"
                   value={scanNetwork?.ssid ?? ""}
@@ -830,14 +844,14 @@ export function Heatmaps() {
                 >
                   {networks.map((n) => (
                     <option key={n.ssid} value={n.ssid}>
-                      {networkName(n.ssid)}
+                      {networkName(n.ssid, t)}
                     </option>
                   ))}
                 </select>
               </label>
               <div
                 role="radiogroup"
-                aria-label="Scanned signal maps"
+                aria-label={t("scan.maps")}
                 className="flex flex-wrap gap-1"
               >
                 {scanSplits.map((split) => (
@@ -855,7 +869,7 @@ export function Heatmaps() {
                         : "bg-surface hover:border-brand/50",
                     )}
                   >
-                    {split.label}
+                    {t(split.label)}
                   </button>
                 ))}
               </div>
@@ -864,16 +878,19 @@ export function Heatmaps() {
 
           {anyIperfSelected && (
             <div>
-              <h2 className="mb-1.5 text-sm font-medium">Speed detail</h2>
-              {speedProperties.map((property) =>
-                checkboxRow(
+              <h2 className="mb-1.5 text-sm font-medium">
+                {t("heatmaps.speedDetail")}
+              </h2>
+              {speedProperties.map((property) => {
+                const note = propertyNotes[property];
+                return checkboxRow(
                   `property-${property}`,
-                  propertyTitles[property],
+                  t(`property.${property}`),
                   selectedProperties.includes(property),
                   () => toggleProperty(property),
-                  propertyNotes[property],
-                ),
-              )}
+                  note && t(note),
+                );
+              })}
             </div>
           )}
 
@@ -883,11 +900,11 @@ export function Heatmaps() {
                 className="py-0 text-sm font-medium"
                 data-testid="colour-scales-toggle"
               >
-                Colour scales
+                {t("scale.title")}
               </AccordionTrigger>
               <AccordionContent
                 className="space-y-4 pt-3"
-                aria-label="Colour scale settings"
+                aria-label={t("scale.settings")}
               >
                 {selectedMetrics.map((metric) => {
                   const maps = wanted.filter(
@@ -898,30 +915,34 @@ export function Heatmaps() {
                   return (
                     <div key={metric} className="space-y-3">
                       <h3 className="text-xs font-medium text-muted-foreground">
-                        {metricTitles[metric]}
+                        {t(`metric.${metric}`)}
                       </h3>
-                      {maps.map((w) => (
-                        <HeatmapScaleControl
-                          key={`${settings.floorplanImageName}-${w.key}`}
-                          mapKey={w.scaleKey}
-                          property={w.property}
-                          title={
-                            singleMapTitles[w.property] ??
-                            propertyTitles[w.property as SpeedProperty]
-                          }
-                          label={singleMapTitles[w.property] ?? w.title}
-                          scale={settings.heatmapRanges?.[w.scaleKey]}
-                          automaticRange={toDisplayRange(
-                            w.property,
-                            resolveHeatmapRange(w.property, scaleValues(w)),
-                          )}
-                          speedScale={usesSpeedScale(
-                            w.property,
-                            settings.gradient,
-                          )}
-                          onChange={updateScale}
-                        />
-                      ))}
+                      {maps.map((w) => {
+                        const single = singleMapTitles[w.property];
+                        const singleTitle = single && t(single);
+                        return (
+                          <HeatmapScaleControl
+                            key={`${settings.floorplanImageName}-${w.key}`}
+                            mapKey={w.scaleKey}
+                            property={w.property}
+                            title={
+                              singleTitle ??
+                              t(`property.${w.property as SpeedProperty}`)
+                            }
+                            label={singleTitle ?? w.title}
+                            scale={settings.heatmapRanges?.[w.scaleKey]}
+                            automaticRange={toDisplayRange(
+                              w.property,
+                              resolveHeatmapRange(w.property, scaleValues(w)),
+                            )}
+                            speedScale={usesSpeedScale(
+                              w.property,
+                              settings.gradient,
+                            )}
+                            onChange={updateScale}
+                          />
+                        );
+                      })}
                     </div>
                   );
                 })}
@@ -948,14 +969,17 @@ export function Heatmaps() {
                 checked={asPercentage}
                 onCheckedChange={(on) => choose({ asPercentage: on })}
               />
-              Signal legend in {asPercentage ? "percent" : "dBm"}
+              {t(
+                asPercentage ? "heatmaps.legendPercent" : "heatmaps.legendDbm",
+              )}
             </label>
           )}
 
           <p className="text-xs text-muted-foreground">
-            {enabledPoints.length} of {points.length} point
-            {points.length === 1 ? "" : "s"} used
-            {rendering ? ", rendering" : ""}
+            {t(rendering ? "heatmaps.usedRendering" : "heatmaps.used", {
+              used: enabledPoints.length,
+              count: points.length,
+            })}
           </p>
         </aside>
 
@@ -978,15 +1002,15 @@ export function Heatmaps() {
           >
             {points.length === 0 && (
               <EmptyTile
-                title="No measurements yet"
-                body="Take a few measurements on the Floor plan tab and the heat maps appear here."
+                title={t("heatmaps.empty")}
+                body={t("heatmaps.emptyBody")}
               />
             )}
             {wanted.map((w) => {
               const r = heatmaps[w.key];
               const title = w.include
-                ? `Scanned: ${w.title}`
-                : withWhen(w.title, w.when);
+                ? t("map.scanned", { title: w.title })
+                : withWhen(t, w.title, w.when);
               if (points.length === 0) return null;
               if (!r) return <SkeletonTile key={w.key} title={title} />;
               if (!r.src) {
@@ -996,12 +1020,12 @@ export function Heatmaps() {
                     title={title}
                     body={
                       w.include
-                        ? "None of the points in use has a scan."
+                        ? t("heatmaps.noScan")
                         : w.metric === "signalStrength"
-                          ? "Could not render this map."
+                          ? t("heatmaps.failed")
                           : w.metric === "snr"
-                            ? "None of the points in use has a noise reading."
-                            : "None of the points in use has this measurement."
+                            ? t("heatmaps.noNoiseHere")
+                            : t("heatmaps.noData")
                     }
                   />
                 );
@@ -1020,7 +1044,7 @@ export function Heatmaps() {
                   <figcaption className="flex items-baseline justify-between gap-2 text-sm">
                     <span className="truncate font-medium">{title}</span>
                     <span className="tabular shrink-0 text-xs text-muted-foreground">
-                      {r.count} point{r.count === 1 ? "" : "s"}
+                      {t("ap.points", { count: r.count })}
                     </span>
                   </figcaption>
                 </figure>

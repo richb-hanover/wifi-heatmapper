@@ -1,5 +1,6 @@
 import { Download, Maximize2 } from "lucide-react";
-import downloadImage from "@/lib/downloadImage";
+import downloadImage, { pngName } from "@/lib/downloadImage";
+import { useT } from "@/lib/i18n/client";
 
 /** One rendered heat map with hover actions: enlarge, download. */
 const HeatmapImage: React.FC<{
@@ -7,14 +8,14 @@ const HeatmapImage: React.FC<{
   alt: string;
   onClick: () => void;
 }> = ({ src, alt, onClick }) => {
-  const file = `${alt.replace(/[^\w]+/g, "_")}.png`;
+  const t = useT();
   return (
     <figure className="group relative overflow-hidden rounded-md border bg-white">
       <button
         type="button"
         onClick={onClick}
         className="block w-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Enlarge ${alt}`}
+        aria-label={t("image.enlargeThis", { title: alt })}
       >
         <img src={src} alt={alt} className="block w-full" />
       </button>
@@ -23,17 +24,17 @@ const HeatmapImage: React.FC<{
           type="button"
           onClick={onClick}
           className="pointer-events-auto rounded-md bg-popover/90 p-1.5 text-foreground shadow-float hover:bg-popover"
-          aria-label="Enlarge"
-          title="Enlarge"
+          aria-label={t("image.enlarge")}
+          title={t("image.enlarge")}
         >
           <Maximize2 className="h-4 w-4" />
         </button>
         <button
           type="button"
-          onClick={() => downloadImage(src, file)}
+          onClick={() => downloadImage(src, pngName(alt))}
           className="pointer-events-auto rounded-md bg-popover/90 p-1.5 text-foreground shadow-float hover:bg-popover"
-          aria-label="Download PNG"
-          title="Download PNG"
+          aria-label={t("image.download")}
+          title={t("image.download")}
         >
           <Download className="h-4 w-4" />
         </button>

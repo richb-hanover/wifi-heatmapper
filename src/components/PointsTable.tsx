@@ -67,12 +67,14 @@ import {
 import { apHues, apKeyFor, apNameFor } from "@/lib/apName";
 import { ApChip } from "./ApChip";
 import { hasSpeedData } from "@/lib/measurement-mode";
+import { toFixedIn } from "@/lib/i18n/format";
 import { surveyPointsToCsv, downloadText } from "@/lib/exportCsv";
 import { ExportSurveyButton } from "./ExportSurveyButton";
 import { AlertDialogModal } from "./AlertDialogModal";
 import { PointLabel } from "./PointLabel";
 import { useSettings } from "./GlobalSettings";
 import { cn } from "@/lib/utils";
+import { T, useDateLocale, useLocale, useT } from "@/lib/i18n/client";
 
 // TanStack Table v9 only includes the features a table registers. These are
 // the ones v8 bundled and this table uses, with the built-in functions the
@@ -132,7 +134,6 @@ interface SurveyPointsTableProps {
 
 const toMbps = (test: IperfTestProperty | null) =>
   test ? Math.round((test.bitsPerSecond / 1_000_000) * 100) / 100 : null;
-const mbps = (v: number | null) => (v === null ? "—" : v.toFixed(2));
 
 /** An RSSI of 0 is no reading: it sorts as the weakest, not the strongest. */
 const sortableRssi = (row: Row) => row.rssi || -1000;
@@ -149,6 +150,11 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
   surveyPointActions,
   apMapping,
 }) => {
+  const t = useT();
+  const locale = useLocale();
+  const dateLocale = useDateLocale();
+  const mbps = (v: number | null) =>
+    v === null ? "—" : toFixedIn(locale, v, 2);
   const { settings } = useSettings();
   // Speed columns would be empty: leave them out until a point has speed
   const hasSpeed = data.some(hasSpeedData);
@@ -230,23 +236,23 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
               "indeterminate")
           }
           onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-          aria-label="Select all rows on this page"
+          aria-label={t("points.selectAll")}
         />
       ),
       cell: ({ row }) => (
         <Checkbox
           checked={row.getIsSelected()}
           onCheckedChange={(v) => row.toggleSelected(!!v)}
-          aria-label={`Select ${row.original.id}`}
+          aria-label={t("points.select", { id: row.original.id })}
         />
       ),
       enableSorting: false,
       enableHiding: false,
     },
-    { accessorKey: "id", header: "Point", meta: { align: "left" } },
+    { accessorKey: "id", header: t("column.point"), meta: { align: "left" } },
     {
       accessorKey: "label",
-      header: "Name",
+      header: t("column.name"),
       meta: { align: "left" },
       cell: ({ row }) => (
         <PointLabel
@@ -259,20 +265,20 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
     {
       id: "enabled",
       accessorKey: "isEnabled",
-      header: "Used",
+      header: t("column.used"),
       cell: ({ row }) => (
         <Switch
           checked={row.original.isEnabled}
           onCheckedChange={(v) =>
             update(row.original.origPoint, { isEnabled: v })
           }
-          aria-label={`Use ${row.original.id} in heat maps`}
+          aria-label={t("points.use", { id: row.original.id })}
         />
       ),
     },
     {
       accessorKey: "signalQuality",
-      header: "Signal %",
+      header: t("column.signalPercent"),
       cell: ({ row, getValue }) => (
         <span className="inline-flex items-center gap-2">
           <span
@@ -282,39 +288,39 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
             }}
           />
           {isNoSignal(row.original.origPoint.wifiData)
-            ? "No signal"
+            ? t("point.noSignal")
             : getValue<number>()}
           {!row.original.isEnabled && (
-            <span className="sr-only"> (ignored)</span>
+            <span className="sr-only"> {t("points.ignored")}</span>
           )}
         </span>
       ),
     },
     {
       accessorKey: "rssi",
-      header: "Signal dBm",
+      header: t("column.signalDbm"),
       cell: ({ getValue }) => getValue<number>() || "—", // 0: no reading
       sortFn: (a, b) => sortableRssi(a.original) - sortableRssi(b.original),
     },
     {
       accessorKey: "noise",
-      header: "Noise dBm",
+      header: t("column.noise"),
       cell: ({ getValue }) => getValue<number | null>() ?? "—",
     },
     {
       accessorKey: "snr",
-      header: "SNR dB",
+      header: t("column.snr"),
       cell: ({ getValue }) => getValue<number | null>() ?? "—",
     },
-    { accessorKey: "band", header: "Band" },
+    { accessorKey: "band", header: t("column.band") },
     {
       accessorKey: "channel",
-      header: "Channel",
+      header: t("column.channel"),
       cell: ({ getValue }) => getValue<number>() || "—", // 0: not reported
     },
     {
       accessorKey: "accessPoint",
-      header: "Access point",
+      header: t("column.ap"),
       meta: { align: "left" },
       cell: ({ row }) => {
         const { accessPoint, bssid } = row.original;
@@ -329,45 +335,54 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
         );
       },
     },
-    { accessorKey: "ssid", header: "Network", meta: { align: "left" } },
+    {
+      accessorKey: "ssid",
+      header: t("column.network"),
+      meta: { align: "left" },
+    },
     {
       accessorKey: "tcpDownloadMbps",
-      header: "Download Mbps",
+      header: t("column.download"),
       cell: ({ getValue }) => mbps(getValue<number | null>()),
     },
     {
       accessorKey: "tcpUploadMbps",
-      header: "Upload Mbps",
+      header: t("column.upload"),
       cell: ({ getValue }) => mbps(getValue<number | null>()),
     },
     {
       accessorKey: "udpDownloadMbps",
-      header: "UDP download Mbps",
+      header: t("column.udpDownload"),
       cell: ({ getValue }) => mbps(getValue<number | null>()),
     },
     {
       accessorKey: "udpUploadMbps",
-      header: "UDP upload Mbps",
+      header: t("column.udpUpload"),
       cell: ({ getValue }) => mbps(getValue<number | null>()),
     },
-    { accessorKey: "security", header: "Security", meta: { align: "left" } },
+    {
+      accessorKey: "security",
+      header: t("column.security"),
+      meta: { align: "left" },
+    },
     {
       accessorKey: "txRate",
-      header: "TX rate",
+      header: t("column.txRate"),
       cell: ({ getValue }) => getValue<number>() || "—", // 0: not reported
     },
-    { accessorKey: "phyMode", header: "Wi-Fi standard" },
+    { accessorKey: "phyMode", header: t("column.standard") },
     {
       accessorKey: "channelWidth",
-      header: "Width MHz",
+      header: t("column.width"),
       cell: ({ getValue }) => getValue<number>() || "—", // 0: not reported
     },
     { accessorKey: "x", header: "X" },
     { accessorKey: "y", header: "Y" },
     {
       accessorKey: "timestamp",
-      header: "Measured",
-      cell: ({ getValue }) => new Date(getValue<number>()).toLocaleString(),
+      header: t("column.measured"),
+      cell: ({ getValue }) =>
+        new Date(getValue<number>()).toLocaleString(dateLocale),
     },
   ];
   const columns = hasSpeed
@@ -425,11 +440,8 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold">Survey points</h1>
-          <p className="text-sm text-muted-foreground">
-            Every measurement in this survey. Switch a point off to leave it out
-            of the heat maps, or delete the ones that went wrong.
-          </p>
+          <h1 className="text-lg font-semibold">{t("tab.points")}</h1>
+          <p className="text-sm text-muted-foreground">{t("points.intro")}</p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -440,7 +452,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
             data-testid="export-csv"
           >
             <Download className="h-3.5 w-3.5" />
-            Export CSV
+            {t("points.csv")}
           </Button>
           <ExportSurveyButton floorplan={settings.floorplanImageName} />
         </div>
@@ -448,17 +460,17 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
-          placeholder="Filter points"
+          placeholder={t("points.filter")}
           value={globalFilter ?? ""}
           onChange={(e) => setGlobalFilter(e.target.value)}
           className="max-w-xs"
-          aria-label="Filter points"
+          aria-label={t("points.filter")}
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
               <Columns3 className="h-3.5 w-3.5" />
-              Columns
+              {t("points.columns")}
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -484,25 +496,27 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
 
         {selectedCount > 0 && (
           <div className="ml-auto flex flex-wrap items-center gap-2 rounded-md border bg-brand-soft/60 py-1 pl-3 pr-1 text-sm">
-            <span className="tabular">{selectedCount} selected</span>
+            <span className="tabular">
+              {t("points.selected", { count: selectedCount })}
+            </span>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setSelectedEnabled(true)}
             >
-              Use
+              {t("points.useSelected")}
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setSelectedEnabled(false)}
             >
-              Ignore
+              {t("points.ignoreSelected")}
             </Button>
             <AlertDialogModal
-              title={`Delete ${selectedCount} point${selectedCount === 1 ? "" : "s"}?`}
-              description="They are removed from this survey. This cannot be undone."
-              confirmLabel="Delete"
+              title={t("points.deleteTitle", { count: selectedCount })}
+              description={t("points.deleteBody")}
+              confirmLabel={t("common.delete")}
               destructive
               onConfirm={deleteSelected}
               onCancel={() => {}}
@@ -514,7 +528,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
                 data-testid="delete-selected"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Delete
+                {t("common.delete")}
               </Button>
             </AlertDialogModal>
             <Button
@@ -522,7 +536,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
               size="sm"
               onClick={() => setRowSelection({})}
             >
-              Clear
+              {t("points.clear")}
             </Button>
           </div>
         )}
@@ -612,9 +626,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
                   colSpan={columns.length}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  {data.length === 0
-                    ? "No measurements yet. Take some on the Floor plan tab."
-                    : "No points match the filter."}
+                  {data.length === 0 ? t("points.none") : t("points.noMatch")}
                 </TableCell>
               </TableRow>
             )}
@@ -627,21 +639,28 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
           className="text-xs text-muted-foreground"
           data-testid="speed-columns-off"
         >
-          {settings.measureSpeed
-            ? "Speed columns appear once a point has a speed reading. None has one yet: check the speed setup in "
-            : "This survey measures signal only, so there are no speed columns. To measure speed too, choose Signal and speed in "}
-          <a href="#settings" className="prose-link">
-            Settings
-          </a>
-          .
+          <T
+            k={
+              settings.measureSpeed ? "points.noSpeedYet" : "points.signalOnly"
+            }
+            tags={{
+              link: (text) => (
+                <a href="#settings" className="prose-link">
+                  {text}
+                </a>
+              ),
+            }}
+          />
         </p>
       )}
 
       {table.getPageCount() > 1 && (
         <div className="flex items-center justify-end gap-2 text-sm">
           <span className="tabular text-muted-foreground">
-            Page {table.state.pagination.pageIndex + 1} of{" "}
-            {table.getPageCount()}
+            {t("points.page", {
+              page: table.state.pagination.pageIndex + 1,
+              pages: table.getPageCount(),
+            })}
           </span>
           <Button
             variant="outline"
@@ -649,7 +668,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            Previous
+            {t("points.previous")}
           </Button>
           <Button
             variant="outline"
@@ -657,7 +676,7 @@ const SurveyPointsTable: React.FC<SurveyPointsTableProps> = ({
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
           >
-            Next
+            {t("points.next")}
           </Button>
         </div>
       )}

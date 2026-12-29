@@ -20,6 +20,7 @@ import {
 } from "@/lib/diagnostics";
 import { PASSWORD_PLACEHOLDER } from "@/lib/redact";
 import { closeReport, useReportState } from "./report-store";
+import { pageT, useT } from "@/lib/i18n/client";
 
 /** Belt and braces: the server already removed it, but the browser knows it. */
 function withoutPassword(
@@ -73,7 +74,8 @@ async function fetchDiagnostics(
   if (problem) params.set("problem", problem);
   if (includeNetwork) params.set("network", "include");
   const res = await fetch(`/api/diagnostics?${params}`);
-  if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+  if (!res.ok)
+    throw new Error(pageT()("error.serverAnswered", { status: res.status }));
   return (await res.json()) as DiagnosticsReport;
 }
 
@@ -86,6 +88,7 @@ const errorMessage = (err: unknown) =>
  * or copies the text. Nothing is sent from here.
  */
 export function ReportProblemDialog() {
+  const t = useT();
   const { open, problem } = useReportState();
   const { settings } = useSettings();
   const [includeNetwork, setIncludeNetwork] = useState(false);
@@ -150,11 +153,8 @@ export function ReportProblemDialog() {
     >
       <DialogContent className="max-w-2xl" data-testid="report-dialog">
         <DialogHeader>
-          <DialogTitle>Report a problem</DialogTitle>
-          <DialogDescription>
-            Wi-Fi works differently on every system and version. Reports like
-            yours are how we fix it.
-          </DialogDescription>
+          <DialogTitle>{t("report.title")}</DialogTitle>
+          <DialogDescription>{t("report.intro")}</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-start gap-3">
@@ -166,35 +166,34 @@ export function ReportProblemDialog() {
           />
           <div className="grid gap-0.5">
             <Label htmlFor="report-include-network">
-              Include network names and addresses
+              {t("report.network")}
             </Label>
             <p className="text-xs text-muted-foreground">
-              Off: they show as &lt;ssid-1&gt;, &lt;mac-1&gt;, &lt;ip-1&gt;.
-              Your sudo password is never included.
+              {t("report.networkHint")}
             </p>
           </div>
         </div>
 
         <div className="grid gap-1.5">
           <p className="text-sm font-medium">
-            What will be shared
+            {t("report.what")}
             {safe && (
               <span className="font-normal text-muted-foreground">
                 {" "}
-                · details and the last {safe.logLineCount} log lines
+                · {t("report.lines", { count: safe.logLineCount })}
               </span>
             )}
           </p>
           {loadError ? (
             <div className="rounded-md border p-3 text-sm">
-              Could not collect the details: {loadError}{" "}
+              {t("report.failed", { error: loadError })}{" "}
               <Button
                 variant="link"
                 size="sm"
                 className="h-auto p-0"
                 onClick={() => void load()}
               >
-                Try again
+                {t("common.tryAgain")}
               </Button>
             </div>
           ) : (
@@ -205,7 +204,7 @@ export function ReportProblemDialog() {
                 safe ? String(safe.networkHidden) : undefined
               }
             >
-              {safe ? safe.text : "Collecting details…"}
+              {safe ? safe.text : t("report.collecting")}
             </pre>
           )}
         </div>
@@ -215,22 +214,15 @@ export function ReportProblemDialog() {
             className="text-xs text-muted-foreground"
             data-testid="report-too-long"
           >
-            This is too long for a link, so the issue gets a short summary.
-            &ldquo;Open GitHub issue&rdquo; copies everything first: paste it
-            where the issue says &ldquo;{PASTE_HINT}&rdquo;
+            {t("report.tooLong", { hint: PASTE_HINT })}
           </p>
         )}
         {copied === "failed" && (
-          <p className="text-xs text-destructive">
-            Could not copy. Select the text above and copy it yourself.
-          </p>
+          <p className="text-xs text-destructive">{t("report.copyFailed")}</p>
         )}
 
         <DialogFooter className="items-center gap-2 sm:justify-between">
-          <p className="text-xs text-muted-foreground">
-            Opens GitHub in your browser. Nothing is sent until you submit it
-            there.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("report.footer")}</p>
           <div className="flex gap-2">
             <Button
               variant="outline"
@@ -244,7 +236,7 @@ export function ReportProblemDialog() {
               ) : (
                 <Copy className="h-4 w-4" />
               )}
-              {copied === "ok" ? "Copied" : "Copy diagnostics"}
+              {t(copied === "ok" ? "report.copied" : "report.copy")}
             </Button>
             <Button variant="brand" size="sm" asChild disabled={!link}>
               <a
@@ -263,7 +255,7 @@ export function ReportProblemDialog() {
                 }}
               >
                 <ExternalLink className="h-4 w-4" />
-                Open GitHub issue
+                {t("report.open")}
               </a>
             </Button>
           </div>

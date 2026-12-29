@@ -4,16 +4,17 @@
  * asks for the password when it sees one. The MCP server matches them too.
  */
 
-/** The preflight reason when sudo refuses the password. */
-export const SUDO_PASSWORD_INVALID = "Please enter a valid sudo password.";
+import { say } from "@/lib/i18n/say";
 
+/** The preflight reason when sudo refuses the password. */
+export const SUDO_PASSWORD_INVALID = say("server.sudoInvalid");
+
+/** Both reasons below start with this (locales/en.json). */
 const MISSING = "Please set sudo password.";
 
 /** The macOS preflight reason when wdutil needs a password and has none. */
 export function sudoPasswordMissing(desktopApp: boolean): string {
-  return desktopApp
-    ? `${MISSING} The app's Wi-Fi helper did not work, so macOS needs it.`
-    : `${MISSING} It is required on macOS unless you build the Wi-Fi helper (npm run build:macos-helper).`;
+  return desktopApp ? say("server.sudoMissingApp") : say("server.sudoMissing");
 }
 
 /** Did this measurement fail for want of a (correct) sudo password? */

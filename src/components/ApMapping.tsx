@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApMapping } from "@/lib/types";
 import { formatApPattern, isValidApPattern } from "@/lib/apName";
+import type { Translate } from "@/lib/i18n/catalogs";
 import type { MeasuredBssid } from "@/lib/access-points";
 import { formatMacAddress, normalizeMacAddress } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 type Props = {
   apMapping: ApMapping[];
@@ -28,11 +30,14 @@ const forDisplay = (apMapping: ApMapping[]): ApMapping[] =>
   );
 
 /** "Home, 5 GHz, 12 points" */
-function describeBssid({ ssid, bands, points }: MeasuredBssid): string {
+function describeBssid(
+  { ssid, bands, points }: MeasuredBssid,
+  t: Translate,
+): string {
   return [
     ssid,
-    bands.length > 0 && `${bands.join(" and ")} GHz`,
-    `${points} point${points === 1 ? "" : "s"}`,
+    bands.length > 0 && `${bands.join(t("apNames.bandSeparator"))} GHz`,
+    t("ap.points", { count: points }),
   ]
     .filter(Boolean)
     .join(", ");
@@ -43,6 +48,7 @@ export default function EditableApMapping({
   unnamed,
   onSave,
 }: Props) {
+  const t = useT();
   const [rows, setRows] = useState<ApMapping[]>(() => forDisplay(apMapping));
   const [errors, setErrors] = useState<Record<number, string>>({});
 
@@ -58,8 +64,7 @@ export default function EditableApMapping({
     const errs: Record<number, string> = {};
     next.forEach((ap, i) => {
       if (ap.macAddress && !isValidApPattern(ap.macAddress)) {
-        errs[i] =
-          "A MAC address has 12 hex digits, e.g. 9E:05:D6:96:E8:30, or ends with *";
+        errs[i] = t("apNames.invalid");
       }
     });
     setErrors(errs);
@@ -86,22 +91,20 @@ export default function EditableApMapping({
   return (
     <div className="space-y-2" data-testid="ap-mapping">
       {rows.length === 0 && (
-        <p className="text-sm text-muted-foreground">
-          No access points named yet.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("apNames.none")}</p>
       )}
       {rows.map((ap, i) => (
         <div key={i} className="grid gap-1">
           <div className="grid grid-cols-[1fr_1fr_2.25rem] gap-2">
             <Input
-              aria-label="Access point name"
-              placeholder="Living room AP"
+              aria-label={t("ap.name")}
+              placeholder={t("apNames.example")}
               value={ap.apName}
               onChange={(e) => edit(i, "apName", e.target.value)}
               onBlur={() => commit(rows)}
             />
             <Input
-              aria-label="MAC address"
+              aria-label={t("apNames.mac")}
               placeholder="9E:05:D6:96:E8:30"
               className="font-mono text-xs"
               value={ap.macAddress}
@@ -120,7 +123,7 @@ export default function EditableApMapping({
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Remove access point"
+              aria-label={t("apNames.remove")}
               onClick={() => commit(rows.filter((_, j) => j !== i))}
             >
               <Trash2 className="h-4 w-4" />
@@ -129,9 +132,7 @@ export default function EditableApMapping({
           {errors[i] && <p className="text-xs text-destructive">{errors[i]}</p>}
         </div>
       ))}
-      <p className="text-xs text-muted-foreground">
-        End a MAC address with * to match every address that starts with it.
-      </p>
+      <p className="text-xs text-muted-foreground">{t("apNames.prefix")}</p>
       <Button
         type="button"
         variant="outline"
@@ -139,15 +140,13 @@ export default function EditableApMapping({
         onClick={() => setRows([...rows, { apName: "", macAddress: "" }])}
       >
         <Plus className="h-3.5 w-3.5" />
-        Add access point
+        {t("apNames.add")}
       </Button>
       {toName.length > 0 && (
         <div className="space-y-2 border-t pt-3" data-testid="ap-unnamed">
-          <h3 className="text-sm font-medium">Measured, not named yet</h3>
+          <h3 className="text-sm font-medium">{t("apNames.unnamed")}</h3>
           <p className="text-xs text-muted-foreground">
-            One access point often has an address for each band. Give them one
-            name, or end each name with the last characters of its address to
-            tell them apart.
+            {t("apNames.unnamedHint")}
           </p>
           {toName.map((ap) => (
             <div
@@ -156,8 +155,12 @@ export default function EditableApMapping({
               data-testid={`ap-unnamed-${ap.bssid}`}
             >
               <Input
-                aria-label={`Name for ${formatMacAddress(ap.bssid)}`}
-                placeholder={`e.g. living-room-${ap.bssid.slice(-4)}`}
+                aria-label={t("apNames.nameFor", {
+                  address: formatMacAddress(ap.bssid),
+                })}
+                placeholder={t("apNames.exampleFor", {
+                  end: ap.bssid.slice(-4),
+                })}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.currentTarget.blur();
                 }}
@@ -171,7 +174,7 @@ export default function EditableApMapping({
               <div className="min-w-0 text-xs">
                 <div className="font-mono">{formatMacAddress(ap.bssid)}</div>
                 <div className="truncate text-muted-foreground">
-                  {describeBssid(ap)}
+                  {describeBssid(ap, t)}
                 </div>
               </div>
             </div>

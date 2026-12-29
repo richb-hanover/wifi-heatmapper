@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Confirm before doing something you cannot undo.
@@ -23,7 +24,7 @@ export function AlertDialogModal({
   onCancel,
   children,
   disabled = false,
-  confirmLabel = "Confirm",
+  confirmLabel,
   destructive = false,
 }: {
   title: string;
@@ -35,6 +36,7 @@ export function AlertDialogModal({
   confirmLabel?: string;
   destructive?: boolean;
 }) {
+  const t = useT();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild disabled={disabled}>
@@ -46,14 +48,16 @@ export function AlertDialogModal({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel onClick={onCancel}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => void onConfirm()}
             className={cn(
               destructive && buttonVariants({ variant: "destructive" }),
             )}
           >
-            {confirmLabel}
+            {confirmLabel ?? t("common.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

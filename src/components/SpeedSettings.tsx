@@ -24,36 +24,35 @@ import {
 import {
   defaultIperfCommands,
   formatArgs,
-  iperfArgsProblem,
+  findIperfArgsProblem,
   iperfFixedPart,
   IperfTest,
   splitArgs,
 } from "@/lib/iperfUtils";
 import { parseServerAddress } from "@/lib/measurement-mode";
 import { cn } from "@/lib/utils";
+import { tell, type MessageRefs } from "@/lib/i18n/say";
+import type { MessageKey } from "@/lib/i18n/catalogs";
 import { AppStatus } from "@/lib/types";
-
-const IPERF_HELP =
-  "Extra iperf3 options for this test, separated by spaces, for example -P 4 for four parallel streams. The server, port and duration come from the settings above. See https://iperf.fr/iperf-doc.php for the options.";
-const UDP_HELP =
-  "-b 100M caps the fixed-rate (UDP) tests at 100 Mbps, which is safe on most networks. If your UDP results sit at exactly 100 Mbps, raise it (for example -b 500M).";
+import { pageT, T, useT } from "@/lib/i18n/client";
 
 type ConnectionCheck = {
   iperf3: string | null;
   reachable: boolean;
   reason: string;
+  refs?: MessageRefs;
 };
 
 /** How to install iperf3 on the computer the app runs on. */
-function installHint(status: AppStatus): string {
-  if (status.docker || status.podman) return "Rebuild the container image.";
+function installHint(status: AppStatus): MessageKey {
+  if (status.docker || status.podman) return "speed.missingContainer";
   switch (status.platform) {
     case "darwin":
-      return "Install it with Homebrew: brew install iperf3.";
+      return "speed.missingMac";
     case "win32":
-      return "Install it so it is on your PATH, for example scoop install iperf3, choco install iperf3 or winget.";
+      return "speed.missingWindows";
     default:
-      return "Install it with your package manager, for example sudo apt install iperf3.";
+      return "speed.missingLinux";
   }
 }
 
@@ -72,7 +71,7 @@ async function checkConnection(
     return {
       iperf3: localIperf3,
       reachable: false,
-      reason: `The app answered ${res.status}.`,
+      reason: pageT()("error.appAnswered", { status: res.status }),
     };
   } catch (err) {
     return { iperf3: localIperf3, reachable: false, reason: String(err) };
@@ -85,6 +84,7 @@ async function checkConnection(
  * Settings.
  */
 export function SpeedSettings({ status }: { status: AppStatus | null }) {
+  const t = useT();
   const { settings, updateSettings } = useSettings();
   const speed = settings.measureSpeed;
   const [checked, setChecked] = useState<{
@@ -124,33 +124,33 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
         className="grid gap-1.5"
       >
         <span id="measure-mode-label" className="text-sm font-medium">
-          What to measure
+          {t("speed.what")}
         </span>
         <div className="grid gap-2 sm:grid-cols-2">
           <ModeOption
             id="measure-mode-signal"
             checked={!speed}
             onSelect={() => updateSettings({ measureSpeed: false })}
-            title="Signal only"
-            body="Nothing to set up. About 2 seconds per spot. Shows where the signal is weak."
+            title={t("mode.signal")}
+            body={t("speed.signalBody")}
           />
           <ModeOption
             id="measure-mode-speed"
             checked={speed}
             onSelect={() => updateSettings({ measureSpeed: true })}
-            title="Signal and speed"
-            body="Needs iperf3 here and on a second computer, wired to the router. About 6 to 10 seconds per spot. Shows the speed you actually get."
+            title={t("mode.speed")}
+            body={t("speed.speedBody")}
           />
         </div>
       </div>
 
       <FormRow
         id="scanNearby"
-        label="Scan all access points"
-        help="The signal reading is from the one access point this computer is connected to. With this on, each spot also records every access point in range, on every band, so the Heat maps tab can show what each of them covers. Adds about 5 seconds per spot. Leave it off for a home with one router."
+        label={t("speed.scan")}
+        help={t("speed.scanHelp")}
         hint={
           settings.scanNearby && status?.platform === "darwin"
-            ? "On a Mac this needs the desktop app's Wi-Fi helper with Location access allowed."
+            ? t("speed.scanMac")
             : undefined
         }
       >
@@ -161,7 +161,7 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
             onCheckedChange={(on) => updateSettings({ scanNearby: on })}
             data-testid="scan-nearby"
           />
-          {settings.scanNearby ? "Scanned at each spot" : "Not scanned"}
+          {settings.scanNearby ? t("speed.scanOn") : t("speed.scanOff")}
         </label>
       </FormRow>
 
@@ -169,15 +169,15 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
         <>
           <FormRow
             id="iperfServer"
-            label="Speed test server (uses iperf3)"
-            help="The address of a second computer on your network that runs `iperf3 -s`, e.g. 192.168.1.10, 192.168.1.10:5201, nas.local or [fe80::1]:5201. The port defaults to 5201."
+            label={t("speed.server")}
+            help={t("speed.serverHelp")}
             hint={
               !address
-                ? "Enter the address of the computer that runs iperf3 -s."
+                ? t("speed.serverEmpty")
                 : !parsed
-                  ? "This doesn't look like an address. Use a host name or IP address, optionally followed by :port."
+                  ? t("speed.serverInvalid")
                   : isLocal
-                    ? "This is this computer: the test would not go over Wi-Fi. Use another computer on your network."
+                    ? t("speed.serverLocal")
                     : undefined
             }
           >
@@ -207,54 +207,54 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
                 ) : (
                   <PlugZap className="h-3.5 w-3.5" />
                 )}
-                Test connection
+                {t("speed.test")}
               </Button>
             </div>
           </FormRow>
 
           <ul
             className="grid max-w-xl gap-2 rounded-md border bg-surface p-3 text-sm"
-            aria-label="Speed setup"
+            aria-label={t("speed.setup")}
             data-testid="speed-checklist"
           >
             <ChecklistItem
               state={!status ? "unknown" : iperf3 ? "ok" : "bad"}
               testid="check-iperf3"
-              title="iperf3 installed on this computer"
+              title={t("speed.checkIperf")}
               detail={
                 !status
-                  ? "Checking."
+                  ? t("speed.checking")
                   : iperf3
                     ? status.mockMode
-                      ? "Mock mode makes up the speed results."
+                      ? t("speed.mock")
                       : iperf3
-                    : `Not found, so speed tests are skipped. ${installHint(status)}`
+                    : t(installHint(status))
               }
             />
             <ChecklistItem
               state={!check ? "unknown" : check.reachable ? "ok" : "bad"}
               testid="check-server"
-              title="Speed test server answers"
+              title={t("speed.checkServer")}
               detail={
                 !check
-                  ? "Click Test connection to check."
+                  ? t("speed.notChecked")
                   : check.reachable
-                    ? `${address} accepted the connection.`
-                    : check.reason
+                    ? t("speed.accepted", { address })
+                    : tell(t, check.reason, check.refs)
               }
             />
             <ChecklistItem
               state="advice"
               testid="check-wired"
-              title="Server wired to the router"
-              detail="Connect the server with a cable. Over Wi-Fi it shares the air with this laptop, and the result is roughly halved."
+              title={t("speed.checkWired")}
+              detail={t("speed.wiredHint")}
             />
           </ul>
 
           <FormRow
             id="testDuration"
-            label="Test duration (seconds)"
-            help="Each spot tests download and upload speed. A connection takes a second or two to reach full speed, so 5 seconds per test (the default) gives steady numbers; 3 is the least that does."
+            label={t("speed.duration")}
+            help={t("speed.durationHelp")}
           >
             <NumberField
               id="testDuration"
@@ -269,8 +269,8 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
 
           <FormRow
             id="udpTests"
-            label="Jitter and lost packets"
-            help="Also send at a fixed rate (UDP) in both directions and record jitter and lost packets, which matter for calls and games. Doubles the time per spot; download and upload speed don't need it."
+            label={t("speed.jitter")}
+            help={t("speed.jitterHelp")}
           >
             <label className="flex items-center gap-2.5 text-sm">
               <Switch
@@ -279,7 +279,7 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
                 onCheckedChange={(on) => updateSettings({ udpTests: on })}
                 data-testid="udp-tests"
               />
-              {settings.udpTests ? "Measured (UDP tests on)" : "Not measured"}
+              {settings.udpTests ? t("speed.jitterOn") : t("speed.jitterOff")}
             </label>
           </FormRow>
 
@@ -289,27 +289,32 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
                 className="py-1 text-sm font-medium"
                 data-testid="iperf-commands-toggle"
               >
-                Advanced: iperf3 options
+                {t("speed.advanced")}
               </AccordionTrigger>
               <AccordionContent className="space-y-4 pt-3">
                 <p className="text-sm text-muted-foreground">
-                  Extra options added to the iperf3 command of each test. The
-                  fixed-rate (UDP) tests are capped at 100 Mbps by{" "}
-                  <code className="font-mono text-xs">-b 100M</code>.
+                  <T
+                    k="speed.advancedHint"
+                    tags={{
+                      code: (text) => (
+                        <code className="font-mono text-xs">{text}</code>
+                      ),
+                    }}
+                  />
                 </p>
                 {(
                   [
-                    ["tcpDownload", "Download (TCP)", IPERF_HELP],
-                    ["tcpUpload", "Upload (TCP)", IPERF_HELP],
-                    ["udpDownload", "Fixed-rate download (UDP)", UDP_HELP],
-                    ["udpUpload", "Fixed-rate upload (UDP)", UDP_HELP],
-                  ] as [IperfTest, string, string][]
+                    ["tcpDownload", "speed.tcpDownload", "speed.optionsHelp"],
+                    ["tcpUpload", "speed.tcpUpload", "speed.optionsHelp"],
+                    ["udpDownload", "metric.udpDownload", "speed.udpHelp"],
+                    ["udpUpload", "metric.udpUpload", "speed.udpHelp"],
+                  ] as [IperfTest, MessageKey, MessageKey][]
                 ).map(([key, label, help]) => (
                   <IperfOptionsField
                     key={key}
                     test={key}
-                    label={label}
-                    help={help}
+                    label={t(label)}
+                    help={t(help)}
                     value={
                       settings.iperfCommands?.[key] ?? defaultIperfCommands[key]
                     }
@@ -327,7 +332,7 @@ export function SpeedSettings({ status }: { status: AppStatus | null }) {
                   }
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset options to defaults
+                  {t("speed.reset")}
                 </Button>
               </AccordionContent>
             </AccordionItem>
@@ -358,6 +363,7 @@ function IperfOptionsField({
   value: readonly string[];
   onChange: (args: string[]) => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState(() => formatArgs(value));
   const [error, setError] = useState("");
   // the saved options changed elsewhere (reset, another tab): show them
@@ -373,9 +379,15 @@ function IperfOptionsField({
   const change = (text: string) => {
     setDraft(text);
     const args = splitArgs(text);
-    if (!args) return setError("A quote is not closed.");
-    const problem = iperfArgsProblem(args);
-    if (problem) return setError(`This ${problem}.`);
+    if (!args) return setError(t("speed.openQuote"));
+    const problem = findIperfArgsProblem(args);
+    if (problem) {
+      return setError(
+        t(`speed.problem.${problem.code}`, {
+          option: "option" in problem ? problem.option : "",
+        }),
+      );
+    }
     setError("");
     if (!sameArgs(args, value)) onChange(args);
   };
@@ -394,11 +406,11 @@ function IperfOptionsField({
             role="alert"
             data-testid={`iperf-options-error-${test}`}
           >
-            {error} Not saved.
+            {error}
           </span>
         ) : (
           <span className="font-mono">
-            Runs: {fixed.before}{" "}
+            {t("speed.runs")} {fixed.before}{" "}
             {draft.trim() && (
               <span className="text-foreground">{draft.trim()} </span>
             )}
@@ -412,7 +424,7 @@ function IperfOptionsField({
         type="text"
         spellCheck={false}
         className="font-mono text-xs"
-        placeholder="No extra options"
+        placeholder={t("speed.noOptions")}
         aria-invalid={!!error}
         value={draft}
         onChange={(e) => change(e.target.value)}

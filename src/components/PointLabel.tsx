@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cleanPointLabel, POINT_LABEL_MAX, pointName } from "@/lib/point-label";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 interface PointLabelProps {
   point: { id: string; label?: string };
@@ -16,6 +17,7 @@ interface PointLabelProps {
  * the field saves, Escape cancels. Without a label it shows the id.
  */
 export function PointLabel({ point, onSave, className }: PointLabelProps) {
+  const t = useT();
   // null: not editing; otherwise what is typed
   const [draft, setDraft] = useState<string | null>(null);
   // set once an edit has been saved or cancelled, so the blur that follows
@@ -40,7 +42,7 @@ export function PointLabel({ point, onSave, className }: PointLabelProps) {
       <button
         type="button"
         onClick={start}
-        title="Rename this point"
+        title={t("point.rename")}
         className={cn(
           "group inline-flex min-w-0 items-center gap-1.5 rounded px-1 -mx-1 text-left hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
           className,
@@ -52,7 +54,7 @@ export function PointLabel({ point, onSave, className }: PointLabelProps) {
           className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
           aria-hidden="true"
         />
-        <span className="sr-only">Rename</span>
+        <span className="sr-only">{t("point.renameShort")}</span>
       </button>
     );
   }
@@ -63,7 +65,7 @@ export function PointLabel({ point, onSave, className }: PointLabelProps) {
       value={draft}
       maxLength={POINT_LABEL_MAX}
       placeholder={point.id}
-      aria-label={`Name of ${point.id}`}
+      aria-label={t("point.nameOf", { id: point.id })}
       onChange={(e) => setDraft(e.target.value)}
       onFocus={(e) => e.target.select()}
       onKeyDown={(e) => {

@@ -9,6 +9,7 @@ import {
 import { docsUrl, RELEASES_URL } from "@/lib/diagnostics";
 import { openReport } from "./report-store";
 import { ReportProblemDialog } from "./ReportProblemDialog";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * The small help button in the bottom-right corner: report a problem, the
@@ -21,14 +22,15 @@ import { ReportProblemDialog } from "./ReportProblemDialog";
  * goes wrong.
  */
 export function HelpMenu({ tab }: { tab: string }) {
+  const t = useT();
   return (
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label="Help"
-            title="Help"
+            aria-label={t("help.title")}
+            title={t("help.title")}
             data-testid="help-button"
             className="fixed bottom-4 right-4 z-30 inline-flex [body:has([data-testid=measurement-panel])_&]:hidden h-9 w-9 items-center justify-center rounded-full border bg-popover text-muted-foreground shadow-float transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -41,7 +43,7 @@ export function HelpMenu({ tab }: { tab: string }) {
             data-testid="help-report"
           >
             <Bug className="mr-2 h-4 w-4 text-brand" />
-            Report a problem
+            {t("report.title")}
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <a
@@ -51,7 +53,7 @@ export function HelpMenu({ tab }: { tab: string }) {
               data-testid="help-docs"
             >
               <BookOpen className="mr-2 h-4 w-4 text-muted-foreground" />
-              Docs
+              {t("help.docs")}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
@@ -62,7 +64,7 @@ export function HelpMenu({ tab }: { tab: string }) {
               data-testid="help-whats-new"
             >
               <Sparkles className="mr-2 h-4 w-4 text-muted-foreground" />
-              What&apos;s new
+              {t("help.whatsNew")}
             </a>
           </DropdownMenuItem>
         </DropdownMenuContent>
