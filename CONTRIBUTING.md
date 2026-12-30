@@ -157,9 +157,27 @@ longer, each message in [brackets]. Text without brackets isn't in `en.json`;
 text that is cut off won't fit other languages either. It is made from
 `en.json` at start (`src/lib/i18n/pseudo.ts`) and is not in production builds.
 
-`npm run check:i18n` (part of `npm run check`) fails on missing or extra keys,
-changed placeholders or markup, missing plural forms, keys the code uses that
-don't exist, and messages nothing uses.
+`npm run check:i18n` (part of `npm run check`) fails on changed placeholders or
+markup, missing plural forms, keys English doesn't have, keys the code uses
+that don't exist, and messages nothing uses.
+
+**When you add or change text, change only `en.json`.** You don't need to
+translate it, and nothing fails without a translation:
+
+- A new message shows in English in the other languages until it is translated.
+- After rewording one, its translations stay in use and are listed as out of
+  date.
+- If the *meaning* changes, use a new key, so an old translation can't say the
+  wrong thing. Delete the old key from every language.
+- If you rename a `{placeholder}`, rename it in the translations as well.
+- If the translations still fit (you fixed a typo), say so:
+  `npm run i18n:record -- all the.key`.
+
+`npm run i18n:status` lists what each language lacks or has out of date, with
+the old and the new English: do this before a release, and send translators
+their list. `locales/<code>.source.json` is how it knows which English a
+translation was made from. After applying translations, run
+`npm run i18n:record -- <code>` and commit that file too.
 
 [locales/README.md](locales/README.md) is the guide for translators.
 To add a language, copy `locales/en.json` to `locales/<code>.json`, translate

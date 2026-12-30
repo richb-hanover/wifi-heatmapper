@@ -17,6 +17,8 @@
     "dev:mock": "cross-env WIFI_HEATMAPPER_MOCK=1 next dev",
     "dev:pseudo": "cross-env WIFI_HEATMAPPER_MOCK=1 NEXT_PUBLIC_PSEUDO_LOCALE=1 WIFI_HEATMAPPER_LOCALE=en-XA next dev",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "i18n:status": "node scripts/i18n-status.mjs status",
+    "i18n:record": "node scripts/i18n-status.mjs record",
     "test:watch": "vitest",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",

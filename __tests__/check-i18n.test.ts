@@ -23,9 +23,12 @@ describe("checkCatalog", () => {
     expect(problems({})).toBe("");
   });
 
-  it("finds missing and extra keys", () => {
+  it("lets a message be missing: it shows in English", () => {
     const { hello: _, ...rest } = good;
-    expect(checkCatalog("fr", rest, en).join()).toContain('missing "hello"');
+    expect(checkCatalog("fr", rest, en)).toEqual([]);
+  });
+
+  it("finds keys English doesn't have", () => {
     expect(problems({ bye: "Salut" })).toContain('"bye" is not in en.json');
   });
 

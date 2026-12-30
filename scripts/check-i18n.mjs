@@ -1,16 +1,20 @@
 /**
  * Checks the app's translations (part of `npm run check`):
  *
- * - each locales/<code>.json has the keys of en.json and no others, the same
+ * - each locales/<code>.json has only keys of en.json, with the same
  *   {placeholders} and <tags>, and the plural forms its language needs;
  * - every key the code asks for exists, and every message is used;
  * - each language is registered in the app and in the desktop shell.
+ *
+ * A message that is missing or out of date is only counted: it shows in
+ * English, or as it was, until someone translates it (i18n-status.mjs).
  *
  *   node scripts/check-i18n.mjs
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { languages, readStatus, summary } from "./i18n-status.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -28,10 +32,7 @@ export function checkCatalog(locale, catalog, en) {
     if (!Object.hasOwn(en, key)) say(`"${key}" is not in en.json`);
   }
   for (const [key, english] of Object.entries(en)) {
-    if (!Object.hasOwn(catalog, key)) {
-      say(`missing "${key}"`);
-      continue;
-    }
+    if (!Object.hasOwn(catalog, key)) continue; // shows in English
     const message = catalog[key];
     const isPlural = typeof english !== "string";
     if (isPlural !== (typeof message !== "string")) {
@@ -171,13 +172,11 @@ export function checkRepo() {
     ...sources("src"),
     "desktop (menu, launcher)": desktopSource(),
   };
-  const codes = readdirSync(join(root, "locales"))
-    .filter((f) => f.endsWith(".json") && f !== "en.notes.json")
-    .map((f) => f.slice(0, -".json".length));
+  const codes = languages();
   const catalogs = files["src/lib/i18n/catalogs.ts"];
   const shell = read("desktop/src-tauri/src/i18n.rs");
   return [
-    ...codes.flatMap((code) => [
+    ...["en", ...codes].flatMap((code) => [
       ...checkCatalog(code, readJson(`locales/${code}.json`), en),
       ...(catalogs.includes(`locales/${code}.json"`)
         ? []
@@ -201,5 +200,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     console.error(`\n${problems.length} problem(s) in the translations.`);
     process.exit(1);
   }
-  console.log("Translations are complete.");
+  console.log("The translations fit the app.");
+  for (const code of languages()) {
+    console.log(`  ${code}: ${summary(readStatus(code))}`);
+  }
 }

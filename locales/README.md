@@ -3,12 +3,13 @@
 These files hold the text the app shows. You don't need to be a programmer to
 improve one.
 
-| File               | What it is                                                     |
-| ------------------ | -------------------------------------------------------------- |
-| `en.json`          | The English text. Every other language is translated from it.  |
-| `en.notes.json`    | Explanations of messages that are unclear on their own.        |
-| `fr.json`          | French.                                                        |
-| `glossary-fr.md`   | The French words chosen for the app's main terms, and the tone. |
+| File             | What it is                                                                    |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `en.json`        | The English text. Every other language is translated from it.                 |
+| `en.notes.json`  | Explanations of messages that are unclear on their own.                       |
+| `fr.json`        | French.                                                                       |
+| `fr.source.json` | Made by a script: which English each text was translated from. Don't edit it. |
+| `glossary-fr.md` | The French words chosen for the app's main terms, and the tone.               |
 
 (The files in `data/localization/` are something else: they help the app read
 the output of a Windows command.)
@@ -86,11 +87,30 @@ code (see [CONTRIBUTING.md](../CONTRIBUTING.md)):
 ```bash
 npm install
 npm run dev:mock      # http://localhost:3000, with made-up measurements
-npm run check:i18n    # finds missing texts, braces, tags and plural forms
+npm run check:i18n    # finds broken braces, tags and plural forms
 ```
 
 Choose the language under **Settings > Language**. The check also runs by
 itself on every pull request.
+
+## Keep a translation up to date
+
+The English changes as the app does. New texts show in English until someone
+translates them, and reworded ones keep their old translation. To see what
+needs work, with the old and the new English side by side:
+
+```bash
+npm run i18n:status -- fr
+```
+
+If you don't have the code on your computer, ask for this list in an issue.
+After changing the translations, record that they fit today's English:
+
+```bash
+npm run i18n:record -- fr
+```
+
+Can't run it? Leave it out; whoever merges your changes can do it.
 
 ## Add a language
 
@@ -100,8 +120,8 @@ itself on every pull request.
 2. Copy `en.json` to `<code>.json` and translate it. The code is the language
    alone, such as `de`, unless regions really differ: `pt-BR`, `zh-CN`.
 3. Add the language to `src/lib/i18n/catalogs.ts` and
-   `desktop/src-tauri/src/i18n.rs`, next to the French lines. If you'd rather
-   not touch code, say so in the pull request and someone can do it for you.
+   `desktop/src-tauri/src/i18n.rs`, next to the French lines, and run
+   `npm run i18n:record -- <code>`. If you'd rather not touch code, say so in
+   the pull request and someone can do it for you.
 
-A text missing from a translation shows in English, but the check wants all of
-them before a language is added.
+A new language should be complete, or nearly: what is missing shows in English.
