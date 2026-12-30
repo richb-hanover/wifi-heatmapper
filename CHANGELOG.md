@@ -2,6 +2,16 @@
 
 _This section follows the precepts of [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) so that future readers can understand the state and evolution of the project._
 
+## Unreleased
+
+### Added
+
+* **The app speaks French.** It follows your system's or browser's language;
+  **Settings > Language** changes it. The desktop app's menu and start page
+  follow the system.
+* The app can be translated into other languages, and translations are easy to
+  correct: see [locales/README.md](locales/README.md).
+
 ## Version 1.2.0 - 2026-12-28
 
 ### Added

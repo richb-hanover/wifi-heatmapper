@@ -161,6 +161,7 @@ text that is cut off won't fit other languages either. It is made from
 changed placeholders or markup, missing plural forms, keys the code uses that
 don't exist, and messages nothing uses.
 
+[locales/README.md](locales/README.md) is the guide for translators.
 To add a language, copy `locales/en.json` to `locales/<code>.json`, translate
 it, and add the code to `src/lib/i18n/catalogs.ts` and
 `desktop/src-tauri/src/i18n.rs` (the menu and start page). The picker in

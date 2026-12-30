@@ -1,5 +1,9 @@
 # About the localization files
 
+_Looking for the text the app shows? Translate that in
+[locales/](../../locales/README.md). These files are only for reading the output
+of a Windows command._
+
 Windows has localized its `wlan net show interfaces` command.
 This makes it easier for native speakers to read,
 but harder to parse automatically.
