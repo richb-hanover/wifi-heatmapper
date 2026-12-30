@@ -10,7 +10,10 @@ use serde::Serialize;
 
 /// English first: it fills in for messages another language doesn't have.
 /// A new language needs a line here and one in src/lib/i18n/catalogs.ts.
-const CATALOGS: &[(&str, &str)] = &[("en", include_str!("../../../locales/en.json"))];
+const CATALOGS: &[(&str, &str)] = &[
+    ("en", include_str!("../../../locales/en.json")),
+    ("fr", include_str!("../../../locales/fr.json")),
+];
 
 const PREFIX: &str = "desktop.";
 
@@ -94,6 +97,13 @@ mod tests {
         assert_eq!(picked(&["zh-Hans-HK"]), "zh-CN");
         assert_eq!(picked(&["zh-TW"]), "en");
         assert_eq!(picked(&["", "C"]), "en");
+    }
+
+    #[test]
+    fn french_systems_get_french() {
+        let text = Text::for_locales(&["fr-CA".to_string()]);
+        assert_eq!(text.locale, "fr");
+        assert_eq!(text.get("menu.quit"), "Quitter {app}");
     }
 
     #[test]

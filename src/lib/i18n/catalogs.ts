@@ -4,6 +4,7 @@
  * once there is more than one.
  */
 import en from "../../../locales/en.json" with { type: "json" };
+import fr from "../../../locales/fr.json" with { type: "json" };
 import {
   formatMessage,
   formatParts,
@@ -21,6 +22,7 @@ export type Translate = (key: MessageKey, params?: Params) => string;
 /** `name` is the language's name in that language. */
 export const LANGUAGES: Record<string, { name: string; catalog: Catalog }> = {
   en: { name: "English", catalog: en },
+  fr: { name: "Français", catalog: fr },
 };
 // `npm run dev:pseudo` only: production builds drop this and pseudo.ts
 if (

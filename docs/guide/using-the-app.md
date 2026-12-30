@@ -61,9 +61,13 @@ WiFi Heatmapper** in the app menu opens the same About dialog.
 ![Settings](../images/settings.png)
 
 Settings has three parts: **Measurement**, **This survey**, and an
-**Advanced** group (access point names, usage counts). The heat map colours
+**Advanced** group (access point names, language, usage counts). The heat map colours
 are on the [Heat maps](#heat-maps) tab.
 
+* **Language** – the app is in English and French. It follows your system or
+  browser; pick one here to change that. The choice is for this browser only.
+  Error details from your system or iperf3, exported files and problem
+  reports stay in English.
 * **Survey file** – where this floor plan's survey is saved, with
   **Download** for a copy that has the floor plan image in it too. To open
   it on another computer, [import it](#adding-a-floor-plan) there.
