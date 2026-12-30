@@ -27,6 +27,7 @@ Node 22.12 or newer is required (CI, the Docker image and the desktop app use No
 | -------------------- | --------------------------------------------------------- |
 | `npm run dev`        | Real measurements on this machine                         |
 | `npm run dev:mock`   | Synthetic measurements, works everywhere                  |
+| `npm run dev:pseudo` | Mock mode in a made-up language, to test translatability   |
 | `npm run verify`     | Lint, type check and unit tests (what CI runs first)      |
 | `npm run e2e`        | Playwright end-to-end tests against a mock-mode server    |
 | `npm run e2e:ui`     | The same tests with Playwright's UI for debugging         |
@@ -150,6 +151,15 @@ language lacks. An unknown key is a type error.
 The language is the one chosen in Settings (a cookie, set by
 `PUT /api/language`), else the system's (the desktop app passes it in
 `WIFI_HEATMAPPER_LOCALE`) or the browser's, else English.
+
+`npm run dev:pseudo` shows the app in a made-up language: accented, about 40%
+longer, each message in [brackets]. Text without brackets isn't in `en.json`;
+text that is cut off won't fit other languages either. It is made from
+`en.json` at start (`src/lib/i18n/pseudo.ts`) and is not in production builds.
+
+`npm run check:i18n` (part of `npm run check`) fails on missing or extra keys,
+changed placeholders or markup, missing plural forms, keys the code uses that
+don't exist, and messages nothing uses.
 
 To add a language, copy `locales/en.json` to `locales/<code>.json`, translate
 it, and add the code to `src/lib/i18n/catalogs.ts` and

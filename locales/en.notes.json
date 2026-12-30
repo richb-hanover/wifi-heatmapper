@@ -210,5 +210,7 @@
   "desktop.logFolder": "{log} when the file is not known.",
   "toast.one": "For screen readers, before a message that pops up.",
   "toast.region": "For screen readers. {hotkey} is a key such as F8.",
-  "toast.report": "For screen readers: what the button \"Report this\" does."
+  "toast.report": "For screen readers: what the button \"Report this\" does.",
+  "server.speeds": "Download and upload speed.",
+  "server.starting": "Progress: the first title when a measurement starts."
 }

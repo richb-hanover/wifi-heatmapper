@@ -188,7 +188,7 @@ export default function MeasurementPanel({
         </div>
       ) : (
         <>
-          <dl className="tabular grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 px-4 py-3 text-sm">
+          <dl className="tabular grid grid-cols-[fit-content(40%)_1fr] gap-x-4 gap-y-1.5 px-4 py-3 text-sm">
             <dt className="text-muted-foreground">{t("point.signal")}</dt>
             <dd className="text-right font-medium">{say(fields.strength)}</dd>
             {mode === "signal" ? (

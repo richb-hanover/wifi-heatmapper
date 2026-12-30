@@ -38,6 +38,18 @@ describe("server messages", () => {
     expect(refsFor("Can't getWifi: 0")).toEqual({});
   });
 
+  it("write decimals the page's way", () => {
+    const text = say("server.speeds", {
+      down: { value: 312.1, digits: 2 },
+      up: { value: 0, digits: 2 },
+    });
+    expect(text).toBe("312.10 / 0.00 Mbps");
+    const de: Catalog = { "server.speeds": "{down} / {up} Mbit/s" };
+    const german: Translate = (key, params) =>
+      formatMessage({ locale: "de", catalog: de, fallback: {} }, key, params);
+    expect(tell(german, text, sent(text))).toBe("312,10 / 0,00 Mbit/s");
+  });
+
   it("show text nobody knows as it is", () => {
     const text = say("server.cantGetWifi", { error: "ENOENT <iw>" });
     expect(tell(t, text, sent(text))).toBe("[no wifi: ENOENT <iw>]");

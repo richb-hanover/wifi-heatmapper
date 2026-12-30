@@ -147,7 +147,7 @@ const PopupDetails: React.FC<PopupDetailsProps> = ({
           <X className="h-4 w-4" />
         </button>
       </div>
-      <dl className="tabular grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-3 py-2 text-xs">
+      <dl className="tabular grid grid-cols-[fit-content(41%)_1fr] gap-x-3 gap-y-1 px-3 py-2 text-xs">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted-foreground">{k}</dt>

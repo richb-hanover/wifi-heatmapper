@@ -238,7 +238,7 @@ export async function startMeasurement(
   }
   hub().current = job;
 
-  publish(job, { type: "update", header: "Starting", status: "" });
+  publish(job, { type: "update", header: say("server.starting"), status: "" });
   void run(job, request.settings, runner).finally(() => {
     job.isSettled = true;
     markSettled();

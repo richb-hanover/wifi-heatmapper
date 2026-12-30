@@ -9,7 +9,12 @@ export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & {
   other: string;
 };
 export type Catalog = Record<string, string | PluralForms>;
-export type Params = Record<string, string | number>;
+/** A number shown with a fixed number of decimals: 312.10 */
+export interface Decimal {
+  value: number;
+  digits: number;
+}
+export type Params = Record<string, string | number | Decimal>;
 
 export interface Language {
   locale: string;
@@ -39,7 +44,10 @@ function fill(text: string, params: Params, locale: string): string {
   return text.replace(/\{(\w+)\}/g, (placeholder, name: string) => {
     if (!Object.hasOwn(params, name)) return placeholder;
     const value = params[name];
-    return typeof value === "number" ? formatNumber(locale, value) : value;
+    if (typeof value === "string") return value;
+    return typeof value === "number"
+      ? formatNumber(locale, value)
+      : toFixedIn(locale, value.value, value.digits);
   });
 }
 

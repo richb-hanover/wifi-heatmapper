@@ -15,7 +15,6 @@ import { isAbortError, throwIfAborted } from "./abort";
 import {
   averageNoise,
   averageRssi,
-  toMbps,
   getDefaultIperfResults,
   extractIperfResults,
 } from "./utils";
@@ -257,7 +256,10 @@ export async function runSurveyTests(
       if (down) newIperfData[`${key}Download`] = down;
       if (up) newIperfData[`${key}Upload`] = up;
       if (!down || !up) return SKIPPED;
-      return `${toMbps(down.bitsPerSecond)} / ${toMbps(up.bitsPerSecond)} Mbps`;
+      return say("server.speeds", {
+        down: { value: down.bitsPerSecond / 1_000_000, digits: 2 },
+        up: { value: up.bitsPerSecond / 1_000_000, digits: 2 },
+      });
     };
 
     // The scan first: it takes the radio off its channel for a few seconds,

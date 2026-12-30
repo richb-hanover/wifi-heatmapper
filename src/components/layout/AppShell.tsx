@@ -18,7 +18,8 @@ import { Heatmaps } from "@/components/Heatmaps";
 import PointsTable from "@/components/PointsTable";
 import { HelpMenu } from "@/components/help/HelpMenu";
 import { cn } from "@/lib/utils";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locale";
 
 export const TABS = [
   { id: "floorplan", label: "tab.floorplan" },
@@ -54,11 +55,30 @@ function useHashTab(defaultTab: TabId): [TabId, (t: TabId) => void] {
   return [tab, select];
 }
 
+/**
+ * The header is one row where the tabs fit, else the tabs get their own.
+ * English fits from 640 px; longer languages get the room from 1024 px, or
+ * the last tabs would be out of sight at the desktop app's smallest size.
+ */
+const ONE_ROW = {
+  short: {
+    header: "sm:h-14 sm:flex-nowrap",
+    tabs: "sm:order-2 sm:mx-0 sm:h-14 sm:basis-auto sm:px-0",
+    buttons: "sm:order-3",
+  },
+  long: {
+    header: "lg:h-14 lg:flex-nowrap",
+    tabs: "lg:order-2 lg:mx-0 lg:h-14 lg:basis-auto lg:px-0",
+    buttons: "lg:order-3",
+  },
+};
+
 export default function AppShell() {
   const t = useT();
   const [tab, setTab] = useHashTab("floorplan");
   const { settings, surveyPointActions } = useSettings();
   const status = useAppStatus();
+  const oneRow = ONE_ROW[useLocale() === DEFAULT_LOCALE ? "short" : "long"];
 
   return (
     <Tabs.Root
@@ -67,7 +87,12 @@ export default function AppShell() {
       className="flex min-h-screen flex-col"
     >
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 px-4 sm:h-14 sm:flex-nowrap sm:px-6">
+        <div
+          className={cn(
+            "mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 px-4 sm:px-6",
+            oneRow.header,
+          )}
+        >
           <a
             href="#floorplan"
             onClick={() => setTab("floorplan")}
@@ -79,7 +104,10 @@ export default function AppShell() {
 
           <Tabs.List
             aria-label={t("shell.sections")}
-            className="order-3 -mx-4 flex h-11 basis-full items-stretch gap-1 overflow-x-auto px-3 sm:order-2 sm:mx-0 sm:h-14 sm:basis-auto sm:px-0"
+            className={cn(
+              "order-3 -mx-4 flex h-11 basis-full items-stretch gap-1 overflow-x-auto px-3",
+              oneRow.tabs,
+            )}
           >
             {TABS.map(({ id, label }) => (
               <Tabs.Trigger
@@ -104,7 +132,12 @@ export default function AppShell() {
             ))}
           </Tabs.List>
 
-          <div className="order-2 ml-auto flex items-center gap-1 sm:order-3">
+          <div
+            className={cn(
+              "order-2 ml-auto flex items-center gap-1",
+              oneRow.buttons,
+            )}
+          >
             {status?.mockMode && (
               <span
                 className="mr-2 hidden items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning sm:inline-flex"

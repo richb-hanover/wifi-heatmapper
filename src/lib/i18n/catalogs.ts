@@ -12,6 +12,7 @@ import {
   type Params,
 } from "./format";
 import { DEFAULT_LOCALE } from "./locale";
+import { PSEUDO_LOCALE, pseudoCatalog } from "./pseudo";
 
 /** Every key of locales/en.json; a call with any other doesn't compile. */
 export type MessageKey = keyof typeof en;
@@ -21,6 +22,13 @@ export type Translate = (key: MessageKey, params?: Params) => string;
 export const LANGUAGES: Record<string, { name: string; catalog: Catalog }> = {
   en: { name: "English", catalog: en },
 };
+// `npm run dev:pseudo` only: production builds drop this and pseudo.ts
+if (
+  process.env.NODE_ENV !== "production" &&
+  process.env.NEXT_PUBLIC_PSEUDO_LOCALE === "1"
+) {
+  LANGUAGES[PSEUDO_LOCALE] = { name: "Pseudo", catalog: pseudoCatalog(en) };
+}
 export const LOCALES = Object.keys(LANGUAGES);
 
 function languageOf(locale: string) {

@@ -736,5 +736,7 @@
   "desktop.logFolder": "the app's log folder",
   "toast.one": "Notification",
   "toast.region": "Notifications ({hotkey})",
-  "toast.report": "Report this problem"
+  "toast.report": "Report this problem",
+  "server.speeds": "{down} / {up} Mbps",
+  "server.starting": "Starting"
 }
