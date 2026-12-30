@@ -2,12 +2,12 @@ Commit before you start and after each step. Replace the `[brackets]` before pas
 
 **1. Framework and string extraction**
 ```
-Internationalize this app. It's a JavaScript program packaged for macOS, Windows and Linux with tinyjs. English stays the default; behavior and appearance in English must not change.
+Internationalize this app. It's a JavaScript program packaged for macOS, Windows and Linux with Tauri. English stays the default; behavior and appearance in English must not change.
 
 First, read the code and give me a short plan. Wait for my OK before editing. Cover:
 - where user-visible strings live: HTML, JS, attributes (title, alt, placeholder, aria-label), error messages, native menus, dialogs, installer/package metadata
 - which i18n approach you recommend: small library or a minimal t() helper. Prefer few dependencies and no new build step
-- how to detect the OS locale under tinyjs on each platform (check its docs or source, don't assume)
+- how to detect the OS locale under Tauri on each platform (check its docs or source, don't assume)
 - strings built by concatenation, and hard-coded date, number or plural formats
 
 Then implement:
