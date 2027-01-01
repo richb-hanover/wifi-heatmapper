@@ -72,7 +72,7 @@ export function CopySettingsDialog() {
       description: t("copy.done", {
         parts: chosen
           .map((p, i) => t(i === 0 ? `copy.${p}` : `copy.${p}.inList`))
-          .join(", "),
+          .join(t("common.nameSeparator")),
         survey: from,
       }),
     });

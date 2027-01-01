@@ -4,6 +4,8 @@
   "surveyBar.enabled": "How many of the survey's points the heat maps use.",
   "mode.signal": "Choice of what to measure: Wi-Fi signal without a speed test.",
   "mode.speedWithServer": "{server} is a host name or IP address.",
+  "common.nameSeparator": "Between names in a list: \"WC, Hall, Bedroom\". Keep the space if your language has one.",
+  "common.partSeparator": "Between parts of a sentence: \"better at 6, worse at 1\", \"Home, 5 GHz, 12 points\".",
   "app.description": "Page description for browsers.",
   "comparison.keep": "Button: store the current readings as the \"before\" side of a comparison.",
   "comparison.howTo": "\"Measure again\" is the button point.measureAgain; use the same words.",

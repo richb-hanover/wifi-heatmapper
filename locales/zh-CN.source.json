@@ -1,0 +1,2754 @@
+{
+  "app.description": {
+    "en": "Measure Wi-Fi signal strength, and optionally speed, around your home or office and draw heat maps on your floor plan.",
+    "of": "09d3fd05753b"
+  },
+  "tab.floorplan": {
+    "en": "Floor plan",
+    "of": "1882d966156d"
+  },
+  "tab.heatmaps": {
+    "en": "Heat maps",
+    "of": "02e3277375a4"
+  },
+  "tab.points": {
+    "en": "Survey points",
+    "of": "6af2c94f5167"
+  },
+  "tab.settings": {
+    "en": "Settings",
+    "of": "94dfe5d54c4e"
+  },
+  "shell.sections": {
+    "en": "Sections",
+    "of": "837b57589bcf"
+  },
+  "shell.mockHint": {
+    "en": "WIFI_HEATMAPPER_MOCK is set: measurements are synthetic",
+    "of": "dedfdd39e02c"
+  },
+  "shell.mock": {
+    "en": "Mock data",
+    "of": "d2cba571f57c"
+  },
+  "shell.source": {
+    "en": "Source code on GitHub",
+    "of": "31df0cc057bd"
+  },
+  "theme.switchToLight": {
+    "en": "Switch to light theme",
+    "of": "c80e711c4f17"
+  },
+  "theme.switchToDark": {
+    "en": "Switch to dark theme",
+    "of": "b2c223f26305"
+  },
+  "theme.light": {
+    "en": "Light theme",
+    "of": "52c2f7f2e6b1"
+  },
+  "theme.dark": {
+    "en": "Dark theme",
+    "of": "285f5c6485f9"
+  },
+  "mode.signal": {
+    "en": "Signal only",
+    "of": "e8e48f6dd083"
+  },
+  "mode.speed": {
+    "en": "Signal and speed",
+    "of": "0b85764688e1"
+  },
+  "mode.speedWithServer": {
+    "en": "Signal and speed ({server})",
+    "of": "33cd8cbd5950"
+  },
+  "surveyBar.title": {
+    "en": "Current survey",
+    "of": "a7ca34133275"
+  },
+  "surveyBar.floorplan": {
+    "en": "Floor plan",
+    "of": "1882d966156d"
+  },
+  "surveyBar.measuring": {
+    "en": "Measuring",
+    "of": "84bf1544bb70"
+  },
+  "surveyBar.points": {
+    "en": "Points",
+    "of": "6af2c94f5167"
+  },
+  "surveyBar.last": {
+    "en": "Last measured",
+    "of": "e301a3f17d4a"
+  },
+  "surveyBar.noServer": {
+    "en": "No speed test server set",
+    "of": "b4f5efa3789a"
+  },
+  "surveyBar.noSpeed": {
+    "en": "Newest point has no speed",
+    "of": "beda18ff65ab"
+  },
+  "surveyBar.signalHint": {
+    "en": "Nothing to set up. About 2 seconds per spot.",
+    "of": "2364074b316e"
+  },
+  "surveyBar.speedHint": {
+    "en": "Needs a second computer running iperf3, wired to the router.",
+    "of": "120402d993b5"
+  },
+  "surveyBar.speedSettings": {
+    "en": "Speed test settings",
+    "of": "3cdd1f6b3e57"
+  },
+  "surveyBar.noPoints": {
+    "en": "none yet",
+    "of": "95afb7786539"
+  },
+  "surveyBar.enabled": {
+    "en": "{enabled} of {total} enabled",
+    "of": "135bfd113d1a"
+  },
+  "common.loading": {
+    "en": "Loading",
+    "of": "19bda7b365d9"
+  },
+  "common.nameSeparator": {
+    "en": ", ",
+    "of": "b722d5c1fbf2"
+  },
+  "common.partSeparator": {
+    "en": ", ",
+    "of": "7877e89f2517"
+  },
+  "comparison.title": {
+    "en": "Before and after",
+    "of": "914f07c4a8c6"
+  },
+  "comparison.intro": {
+    "en": "About to move a router or add one? Keep these readings, then measure the points again to see what changed.",
+    "of": "f96ffc969cbd"
+  },
+  "comparison.keep": {
+    "en": "Keep as before",
+    "of": "b8ba7ba869b6"
+  },
+  "comparison.progress": {
+    "en": {
+      "one": "{again} of {count} point measured again.",
+      "other": "{again} of {count} points measured again."
+    },
+    "of": "050522ad7a6f"
+  },
+  "comparison.howTo": {
+    "en": "On the floor plan, click a point and choose Measure again.",
+    "of": "eba1075bf28d"
+  },
+  "comparison.endTitle": {
+    "en": "End the comparison?",
+    "of": "58c05a4d12e2"
+  },
+  "comparison.endBody": {
+    "en": "The readings from before are removed. The current ones stay. This cannot be undone.",
+    "of": "58f01c72d693"
+  },
+  "comparison.end": {
+    "en": "End comparison",
+    "of": "9f3eac1c8e6e"
+  },
+  "common.cancel": {
+    "en": "Cancel",
+    "of": "4fa6cdbf1307"
+  },
+  "common.confirm": {
+    "en": "Confirm",
+    "of": "e73ef24093de"
+  },
+  "password.enter": {
+    "en": "Enter password",
+    "of": "c1bf338e4a18"
+  },
+  "password.hide": {
+    "en": "Hide password",
+    "of": "029418ae6125"
+  },
+  "password.show": {
+    "en": "Show password",
+    "of": "337d934ac13c"
+  },
+  "settings.deleteFailed": {
+    "en": "Could not delete floor plan",
+    "of": "466f824bdb40"
+  },
+  "settings.deleted": {
+    "en": "Floor plan deleted",
+    "of": "6385619f2a55"
+  },
+  "settings.measurement": {
+    "en": "Measurement",
+    "of": "3db0ba113245"
+  },
+  "settings.measurementHint": {
+    "en": "What happens when you click the floor plan. The signal is always measured; speed is optional and needs a second computer. Each survey keeps its own choice.",
+    "of": "2fcf02d5f396"
+  },
+  "settings.speedCopied": {
+    "en": "Speed settings copied from {survey}.",
+    "of": "c7072c2c339b"
+  },
+  "sudo.notNeededMockApp": {
+    "en": "No sudo password needed here: mock mode makes up the measurements. Start the app without WIFI_HEATMAPPER_MOCK for real ones.",
+    "of": "3a5fada20e31"
+  },
+  "sudo.notNeededMock": {
+    "en": "No sudo password needed here: mock mode makes up the measurements. Run `npm run dev` for real ones.",
+    "of": "71e78af4ecc9"
+  },
+  "sudo.notNeededDocker": {
+    "en": "No sudo password needed here: the container already runs as root.",
+    "of": "5175903efa97"
+  },
+  "sudo.notNeededWindows": {
+    "en": "No sudo password needed here: Windows reads the signal without it.",
+    "of": "96233e99a9c2"
+  },
+  "sudo.label": {
+    "en": "sudo password",
+    "of": "97e0a439a8e9"
+  },
+  "sudo.help": {
+    "en": "macOS (wdutil) needs administrator rights to read the Wi-Fi signal. Linux (iw) usually doesn't. If a measurement needs it, the app asks for it then. The password is kept in memory only, until the app quits, and never written to disk. Measurements an AI agent starts use it too.",
+    "of": "7caf4867fcef"
+  },
+  "sudo.hintHelperFailed": {
+    "en": "Required: the Wi-Fi helper did not work ({error}). Not saved.",
+    "of": "bceb98dd25b4"
+  },
+  "sudo.hintHelperMissing": {
+    "en": "Required: the app's Wi-Fi helper is missing, so the signal is read with wdutil. Not saved.",
+    "of": "6a2abd294f1e"
+  },
+  "sudo.hintNoHelper": {
+    "en": "Required, unless you build the Wi-Fi helper (npm run build:macos-helper). Not saved.",
+    "of": "5e14099a85a0"
+  },
+  "sudo.hintLinux": {
+    "en": "On Linux, only if a measurement asks for it. Not saved.",
+    "of": "b62158c7ddaa"
+  },
+  "settings.survey": {
+    "en": "This survey",
+    "of": "70b974b9f362"
+  },
+  "settings.surveyHint": {
+    "en": "Each floor plan keeps its own survey. Pick or upload a floor plan at the top of the page.",
+    "of": "8127a1328473"
+  },
+  "settings.file": {
+    "en": "Survey file",
+    "of": "5ea00c7d9813"
+  },
+  "settings.fileHint": {
+    "en": "Points and settings of this floor plan. The download has the image in it too, to keep or share; add it again from the floor plan menu.",
+    "of": "d0a01b4125e4"
+  },
+  "common.download": {
+    "en": "Download",
+    "of": "62c1206ada3c"
+  },
+  "settings.noFloorplan": {
+    "en": "No floor plan yet.",
+    "of": "97c5669cbd29"
+  },
+  "settings.copyFrom": {
+    "en": "Settings from another survey",
+    "of": "12d16a6bf0c0"
+  },
+  "settings.copyFromHelp": {
+    "en": "Copy the speed settings, access point names or heat map look of another floor plan's survey into this one. Points and the floor plan stay as they are.",
+    "of": "3350a1c502ae"
+  },
+  "common.delete": {
+    "en": "Delete",
+    "of": "db398b4ff7d3"
+  },
+  "settings.deleteHint": {
+    "en": "Removes the floor plan image and all its points.",
+    "of": "251028aaccce"
+  },
+  "settings.advanced": {
+    "en": "Advanced",
+    "of": "26a4e0246b30"
+  },
+  "apNames.title": {
+    "en": "Access point names",
+    "of": "b5c9db590915"
+  },
+  "apNames.hint": {
+    "en": "Optional. Name your access points by MAC address and the survey shows the name instead of the address.",
+    "of": "b27d1f9431da"
+  },
+  "speed.optionsHelp": {
+    "en": "Extra iperf3 options for this test, separated by spaces, for example -P 4 for four parallel streams. The server, port and duration come from the settings above. See https://iperf.fr/iperf-doc.php for the options.",
+    "of": "ab763f6ffecd"
+  },
+  "speed.udpHelp": {
+    "en": "-b 100M caps the fixed-rate (UDP) tests at 100 Mbps, which is safe on most networks. If your UDP results sit at exactly 100 Mbps, raise it (for example -b 500M).",
+    "of": "3fd7e3ee8d7a"
+  },
+  "speed.missingMac": {
+    "en": "Not found, so speed tests are skipped. Install it with Homebrew: brew install iperf3.",
+    "of": "aa50efc8c114"
+  },
+  "speed.missingWindows": {
+    "en": "Not found, so speed tests are skipped. Install it so it is on your PATH, for example scoop install iperf3, choco install iperf3 or winget.",
+    "of": "38e483a44db1"
+  },
+  "speed.missingLinux": {
+    "en": "Not found, so speed tests are skipped. Install it with your package manager, for example sudo apt install iperf3.",
+    "of": "ba72973adc59"
+  },
+  "speed.missingContainer": {
+    "en": "Not found, so speed tests are skipped. Rebuild the container image.",
+    "of": "3476763a83ba"
+  },
+  "error.appAnswered": {
+    "en": "The app answered {status}.",
+    "of": "4fb745ff15d6"
+  },
+  "speed.what": {
+    "en": "What to measure",
+    "of": "84bf1544bb70"
+  },
+  "speed.signalBody": {
+    "en": "Nothing to set up. About 2 seconds per spot. Shows where the signal is weak.",
+    "of": "a3d7fdf5fb54"
+  },
+  "speed.speedBody": {
+    "en": "Needs iperf3 here and on a second computer, wired to the router. About 6 to 10 seconds per spot. Shows the speed you actually get.",
+    "of": "9f7879b3320b"
+  },
+  "speed.scan": {
+    "en": "Scan all access points",
+    "of": "220bdd14d635"
+  },
+  "speed.scanHelp": {
+    "en": "The signal reading is from the one access point this computer is connected to. With this on, each spot also records every access point in range, on every band, so the Heat maps tab can show what each of them covers. Adds about 5 seconds per spot. Leave it off for a home with one router.",
+    "of": "cb8ee01732cd"
+  },
+  "speed.scanMac": {
+    "en": "On a Mac this needs the desktop app's Wi-Fi helper with Location access allowed.",
+    "of": "4a68b19a91c7"
+  },
+  "speed.scanOn": {
+    "en": "Scanned at each spot",
+    "of": "91da99a8cff7"
+  },
+  "speed.scanOff": {
+    "en": "Not scanned",
+    "of": "9149e738da4f"
+  },
+  "speed.server": {
+    "en": "Speed test server (uses iperf3)",
+    "of": "4a7077d86659"
+  },
+  "speed.serverHelp": {
+    "en": "The address of a second computer on your network that runs `iperf3 -s`, e.g. 192.168.1.10, 192.168.1.10:5201, nas.local or [fe80::1]:5201. The port defaults to 5201.",
+    "of": "97658157ae06"
+  },
+  "speed.serverEmpty": {
+    "en": "Enter the address of the computer that runs iperf3 -s.",
+    "of": "8294cd468a82"
+  },
+  "speed.serverInvalid": {
+    "en": "This doesn't look like an address. Use a host name or IP address, optionally followed by :port.",
+    "of": "26572ba526de"
+  },
+  "speed.serverLocal": {
+    "en": "This is this computer: the test would not go over Wi-Fi. Use another computer on your network.",
+    "of": "a60ed22cfc69"
+  },
+  "speed.test": {
+    "en": "Test connection",
+    "of": "53306252450f"
+  },
+  "speed.setup": {
+    "en": "Speed setup",
+    "of": "fc061b211daf"
+  },
+  "speed.checkIperf": {
+    "en": "iperf3 installed on this computer",
+    "of": "f3ee5e9217d1"
+  },
+  "speed.checking": {
+    "en": "Checking.",
+    "of": "a9cbaf7ad45a"
+  },
+  "speed.mock": {
+    "en": "Mock mode makes up the speed results.",
+    "of": "d8e7eca49499"
+  },
+  "speed.checkServer": {
+    "en": "Speed test server answers",
+    "of": "8ae891e122bd"
+  },
+  "speed.notChecked": {
+    "en": "Click Test connection to check.",
+    "of": "dd28cdd67060"
+  },
+  "speed.accepted": {
+    "en": "{address} accepted the connection.",
+    "of": "37f64cec12be"
+  },
+  "speed.checkWired": {
+    "en": "Server wired to the router",
+    "of": "bdde14fe9d0d"
+  },
+  "speed.wiredHint": {
+    "en": "Connect the server with a cable. Over Wi-Fi it shares the air with this laptop, and the result is roughly halved.",
+    "of": "1fefeffb80e3"
+  },
+  "speed.duration": {
+    "en": "Test duration (seconds)",
+    "of": "763d2207001d"
+  },
+  "speed.durationHelp": {
+    "en": "Each spot tests download and upload speed. A connection takes a second or two to reach full speed, so 5 seconds per test (the default) gives steady numbers; 3 is the least that does.",
+    "of": "4e439eb83b38"
+  },
+  "speed.jitter": {
+    "en": "Jitter and lost packets",
+    "of": "947c303ba293"
+  },
+  "speed.jitterHelp": {
+    "en": "Also send at a fixed rate (UDP) in both directions and record jitter and lost packets, which matter for calls and games. Doubles the time per spot; download and upload speed don't need it.",
+    "of": "86b4cef4db26"
+  },
+  "speed.jitterOn": {
+    "en": "Measured (UDP tests on)",
+    "of": "42af0e0c41c8"
+  },
+  "speed.jitterOff": {
+    "en": "Not measured",
+    "of": "28f7ec5d4f08"
+  },
+  "speed.advanced": {
+    "en": "Advanced: iperf3 options",
+    "of": "10bddfbcbb09"
+  },
+  "speed.advancedHint": {
+    "en": "Extra options added to the iperf3 command of each test. The fixed-rate (UDP) tests are capped at 100 Mbps by <code>-b 100M</code>.",
+    "of": "0b2156a92202"
+  },
+  "speed.tcpDownload": {
+    "en": "Download (TCP)",
+    "of": "b971b2fe140a"
+  },
+  "speed.tcpUpload": {
+    "en": "Upload (TCP)",
+    "of": "d8cfd86ee84d"
+  },
+  "metric.udpDownload": {
+    "en": "Fixed-rate download (UDP)",
+    "of": "33b89af957a2"
+  },
+  "metric.udpUpload": {
+    "en": "Fixed-rate upload (UDP)",
+    "of": "68950a90e08f"
+  },
+  "speed.reset": {
+    "en": "Reset options to defaults",
+    "of": "5de0b97d2b56"
+  },
+  "speed.noOptions": {
+    "en": "No extra options",
+    "of": "0c9d0c52af1e"
+  },
+  "speed.openQuote": {
+    "en": "A quote is not closed. Not saved.",
+    "of": "c2a9cf3430c1"
+  },
+  "speed.problem.tooMany": {
+    "en": "This has too many options. Not saved.",
+    "of": "ea87113ede0a"
+  },
+  "speed.problem.tooLong": {
+    "en": "This has an option that is too long. Not saved.",
+    "of": "8e089a1657ed"
+  },
+  "speed.problem.lineBreak": {
+    "en": "This has a line break in an option. Not saved.",
+    "of": "35f308a8b262"
+  },
+  "speed.problem.server": {
+    "en": "This sets {option} (the server, from Settings), which the app sets itself. Not saved.",
+    "of": "2dd73ff9c935"
+  },
+  "speed.problem.port": {
+    "en": "This sets {option} (the port, from the server address), which the app sets itself. Not saved.",
+    "of": "6d5f5762a48a"
+  },
+  "speed.problem.duration": {
+    "en": "This sets {option} (the test duration, from Settings), which the app sets itself. Not saved.",
+    "of": "f788e24b7be5"
+  },
+  "speed.problem.json": {
+    "en": "This sets {option} (the JSON output the app reads), which the app sets itself. Not saved.",
+    "of": "40da6594bee0"
+  },
+  "speed.problem.direction": {
+    "en": "This sets {option} (download or upload, by test), which the app sets itself. Not saved.",
+    "of": "6a60bddb4e17"
+  },
+  "speed.problem.protocol": {
+    "en": "This sets {option} (TCP or UDP, by test), which the app sets itself. Not saved.",
+    "of": "2d781bd6bc37"
+  },
+  "speed.problem.serverMode": {
+    "en": "This sets {option} (server mode), which the app sets itself. Not saved.",
+    "of": "e01920454f03"
+  },
+  "speed.runs": {
+    "en": "Runs:",
+    "of": "c9d55350cec2"
+  },
+  "helper.ok": {
+    "en": "No sudo password needed here: the Wi-Fi helper reads the signal, network name and access point.",
+    "of": "d45646055dad"
+  },
+  "helper.signalOnly": {
+    "en": "No sudo password needed here: the Wi-Fi helper reads the signal.",
+    "of": "c69c2f6785b6"
+  },
+  "helper.allow": {
+    "en": "To also record the network name and access point, allow Location for <b>{app}</b>. macOS only shares them with apps that have Location access. Your location itself is not used.",
+    "of": "2e2d5531f3ec"
+  },
+  "helper.servicesOff": {
+    "en": "Location Services are off. Turn them on in System Settings > Privacy & Security > Location Services, then turn on {app}.",
+    "of": "dc7460cee2a8"
+  },
+  "helper.refused": {
+    "en": "Location access was turned off earlier. Turn it back on in System Settings > Privacy & Security > Location Services for {app}.",
+    "of": "29a01d1a862d"
+  },
+  "helper.openSettings": {
+    "en": "Open Location settings",
+    "of": "bb883f39d438"
+  },
+  "helper.allowButton": {
+    "en": "Allow Location access",
+    "of": "62c88b1e0896"
+  },
+  "helper.checkAgain": {
+    "en": "Check again",
+    "of": "cdb5382d3f5c"
+  },
+  "helper.asking": {
+    "en": "Answer the macOS dialog. It can open behind this window or on another screen.",
+    "of": "6ee441501fb1"
+  },
+  "helper.banner": {
+    "en": "To record the network name and access point of each spot, allow Location access for {app}. Your location itself is not used.",
+    "of": "5ae91ddd3c67"
+  },
+  "helper.bannerAsking": {
+    "en": "Answer the macOS dialog; it can open behind this window.",
+    "of": "bb210d085bbf"
+  },
+  "floorplans.listFailed": {
+    "en": "Could not list floor plans",
+    "of": "c5637a7bcccb"
+  },
+  "floorplans.whatWorks": {
+    "en": "Use a PNG, JPEG or WebP image, a PDF, or a survey exported from this app.",
+    "of": "c3fcbf832142"
+  },
+  "floorplans.uploadFailed": {
+    "en": "Upload failed",
+    "of": "2d22df68609d"
+  },
+  "floorplans.added": {
+    "en": "Floor plan added",
+    "of": "1e561683346b"
+  },
+  "floorplans.addedBody": {
+    "en": "{name} is now the current floor plan.",
+    "of": "3b57715ec256"
+  },
+  "floorplans.notAFloorplan": {
+    "en": "This file can't be a floor plan",
+    "of": "de6946eb8560"
+  },
+  "floorplans.pdfFailed": {
+    "en": "Could not use this PDF",
+    "of": "5c870da94907"
+  },
+  "floorplans.importFailed": {
+    "en": "Could not import the survey",
+    "of": "4383dce4ad62"
+  },
+  "floorplans.imported": {
+    "en": "Survey imported",
+    "of": "005594e77902"
+  },
+  "floorplans.importedBody": {
+    "en": {
+      "one": "{name}, with {count} survey point.",
+      "other": "{name}, with {count} survey points."
+    },
+    "of": "fd4acff7ac3b"
+  },
+  "floorplans.oneAtATime": {
+    "en": "Add one file at a time",
+    "of": "9496f1a36d31"
+  },
+  "floorplans.current": {
+    "en": "Floor plan: {name}. Choose another",
+    "of": "f5b8067c6f98"
+  },
+  "floorplans.none": {
+    "en": "Floor plan: none. Choose another",
+    "of": "b3c8fea20d1c"
+  },
+  "floorplans.choose": {
+    "en": "Choose a floor plan",
+    "of": "90d86deb8e15"
+  },
+  "common.filter": {
+    "en": "Filter",
+    "of": "a9731e2b6030"
+  },
+  "floorplans.noMatch": {
+    "en": "No floor plans match.",
+    "of": "afe17d72f44c"
+  },
+  "floorplans.uploadMenu": {
+    "en": "Upload an image or PDF",
+    "of": "e06fb5de1bdf"
+  },
+  "floorplans.import": {
+    "en": "Import an exported survey",
+    "of": "cd8961222a50"
+  },
+  "floorplans.pasteHint": {
+    "en": "You can also paste or drop a file anywhere on the page.",
+    "of": "55c841699d9c"
+  },
+  "floorplans.uploadHint": {
+    "en": "Upload a PNG, JPEG or WebP image or a PDF of your floor plan. A photo of a sketch works fine. You can also paste it or drop it on the page.",
+    "of": "0ce9f996b03e"
+  },
+  "floorplans.uploading": {
+    "en": "Uploading",
+    "of": "5fee659cf34b"
+  },
+  "floorplans.upload": {
+    "en": "Upload your floor plan",
+    "of": "6622d3c1875e"
+  },
+  "floorplans.drop": {
+    "en": "Drop an image or PDF to add it as a floor plan",
+    "of": "95ac48c815b4"
+  },
+  "floorplans.deleteTitle": {
+    "en": "Delete \"{name}\"?",
+    "of": "81e46d5dadc1"
+  },
+  "floorplans.deleteBody": {
+    "en": {
+      "one": "This removes the image and its {count} survey point. This cannot be undone.",
+      "other": "This removes the image and its {count} survey points. This cannot be undone."
+    },
+    "of": "3b9ced4f1075"
+  },
+  "floorplans.deleteEmpty": {
+    "en": "This removes the image and its (empty) survey file.",
+    "of": "24e42f147556"
+  },
+  "floorplans.delete": {
+    "en": "Delete floor plan",
+    "of": "417a7d0d204b"
+  },
+  "floorplans.deleteThis": {
+    "en": "Delete this floor plan",
+    "of": "7ae0ce17945d"
+  },
+  "pdf.title": {
+    "en": "Which page is the floor plan?",
+    "of": "ff1e5c88ce83"
+  },
+  "pdf.pages": {
+    "en": {
+      "one": "{file} has {count} pages.",
+      "other": "{file} has {count} pages."
+    },
+    "of": "a7d57d07b407"
+  },
+  "pdf.manyPages": {
+    "en": {
+      "one": "{file} has {count} pages; these are the first {shown}.",
+      "other": "{file} has {count} pages; these are the first {shown}."
+    },
+    "of": "251d0444ff98"
+  },
+  "pdf.noPreview": {
+    "en": "No preview",
+    "of": "6a0f259c4a00"
+  },
+  "pdf.page": {
+    "en": "Page {page}",
+    "of": "8173f7bee15d"
+  },
+  "export.json": {
+    "en": "Export JSON",
+    "of": "9e169aa1fab8"
+  },
+  "export.failed": {
+    "en": "Could not export the survey",
+    "of": "8e495a056f74"
+  },
+  "export.nothing": {
+    "en": "Nothing is saved for this floor plan yet.",
+    "of": "aeb1a29b0a82"
+  },
+  "error.noAnswer": {
+    "en": "The app did not answer. Try again.",
+    "of": "97bc0e5eea0f"
+  },
+  "export.noImage": {
+    "en": "Exported without the floor plan",
+    "of": "4b3da8fa96ad"
+  },
+  "export.noImageBody": {
+    "en": "Its image is missing, too large or not a PNG, JPEG or WebP. The file has the points and settings only.",
+    "of": "1c737594a5ab"
+  },
+  "export.hint": {
+    "en": "The points, settings and floor plan image in one file",
+    "of": "0dd232843d9b"
+  },
+  "common.moreInfo": {
+    "en": "More information",
+    "of": "a21050699d6a"
+  },
+  "common.close": {
+    "en": "Close",
+    "of": "a1e25e38896d"
+  },
+  "finding.moreNames": {
+    "en": {
+      "one": "{names} and {count} more",
+      "other": "{names} and {count} more"
+    },
+    "of": "22dd28b85db7"
+  },
+  "finding.weak": {
+    "en": {
+      "one": "{count} of {total} spots is weak: {names}.",
+      "other": "{count} of {total} spots are weak: {names}."
+    },
+    "of": "61ec51b5664b"
+  },
+  "finding.weakOnly": {
+    "en": "1 of 1 spot is weak: {names}.",
+    "of": "567ad4637147"
+  },
+  "finding.farAp": {
+    "en": {
+      "one": "At {count} of {total} spots the computer stayed on a clearly weaker access point than another one it could hear: {names}.",
+      "other": "At {count} of {total} spots the computer stayed on a clearly weaker access point than another one it could hear: {names}."
+    },
+    "of": "68dfabf23628"
+  },
+  "finding.farApOnly": {
+    "en": "At 1 of 1 spot the computer stayed on a clearly weaker access point than another one it could hear: {names}.",
+    "of": "7f71c613aa79"
+  },
+  "finding.slow": {
+    "en": {
+      "one": "{count} of {total} spots is slow (download under {mbps} Mbps) despite a good signal: {names}.",
+      "other": "{count} of {total} spots are slow (download under {mbps} Mbps) despite a good signal: {names}."
+    },
+    "of": "f9a678e2fc47"
+  },
+  "finding.slowOnly": {
+    "en": "1 of 1 spot is slow (download under {mbps} Mbps) despite a good signal: {names}.",
+    "of": "04d2af818093"
+  },
+  "finding.none": {
+    "en": {
+      "one": "No weak spots: the signal is usable at all {count} spots.",
+      "other": "No weak spots: the signal is usable at all {count} spots."
+    },
+    "of": "c529260ae968"
+  },
+  "change.better": {
+    "en": {
+      "one": "better at {count}",
+      "other": "better at {count}"
+    },
+    "of": "850fdfcd0464"
+  },
+  "change.worse": {
+    "en": {
+      "one": "worse at {count} ({names})",
+      "other": "worse at {count} ({names})"
+    },
+    "of": "4f51f3591d97"
+  },
+  "change.same": {
+    "en": {
+      "one": "about the same at {count}",
+      "other": "about the same at {count}"
+    },
+    "of": "862ae2a921f2"
+  },
+  "change.signal": {
+    "en": "Signal: {changes}. Median {before} → {after}.",
+    "of": "6445396d2cc3"
+  },
+  "change.speed": {
+    "en": "Download speed: {changes}. Median {before} → {after}.",
+    "of": "7ef373350234"
+  },
+  "finding.title": {
+    "en": "What this shows",
+    "of": "b54788fc84f6"
+  },
+  "finding.help": {
+    "en": "What you can do about it",
+    "of": "0a472fa4c037"
+  },
+  "point.noSignal": {
+    "en": "No signal",
+    "of": "c1c7eee42369"
+  },
+  "network.noName": {
+    "en": "(no name)",
+    "of": "83e7a2877080"
+  },
+  "network.band": {
+    "en": "{name}, {band} GHz",
+    "of": "904c6eb49385"
+  },
+  "network.bandUnknown": {
+    "en": "{name}, band unknown",
+    "of": "82f389c8f33b"
+  },
+  "usage.off.env": {
+    "en": "Off: {variable} is set to turn it off.",
+    "of": "728313560db4"
+  },
+  "usage.off.dnt": {
+    "en": "Off: DO_NOT_TRACK is set on this computer.",
+    "of": "31cfcb775baa"
+  },
+  "usage.off.mockApp": {
+    "en": "Off in mock mode: the measurements are made up, so nothing is counted.",
+    "of": "f29ac29d0c26"
+  },
+  "usage.off.mock": {
+    "en": "Off in mock mode (WIFI_HEATMAPPER_MOCK): the measurements are made up, so nothing is counted.",
+    "of": "706e51cbc7a0"
+  },
+  "usage.off.ci": {
+    "en": "Off: CI is set, so this looks like an automated test run.",
+    "of": "e7e18b58e2a1"
+  },
+  "usage.off.dev": {
+    "en": "Off in the development server (npm run dev). Set {variable}=1 to send them anyway.",
+    "of": "57db533f627b"
+  },
+  "usage.off.test": {
+    "en": "Off while tests run.",
+    "of": "5b181ca85957"
+  },
+  "usage.off.setting": {
+    "en": "Off: you turned it off here.",
+    "of": "752874389b52"
+  },
+  "usage.failed": {
+    "en": "Could not change usage counts",
+    "of": "838716867a29"
+  },
+  "usage.failedBody": {
+    "en": "The setting was not saved. Try again.",
+    "of": "adfdeebd1916"
+  },
+  "usage.title": {
+    "en": "Usage counts",
+    "of": "5c318f4840b5"
+  },
+  "usage.hint": {
+    "en": "Anonymous counts of installs, app starts and measurements. Never network names, addresses or results.",
+    "of": "772f4ef3a447"
+  },
+  "usage.toggle": {
+    "en": "Send anonymous usage counts",
+    "of": "a47e52dd70c1"
+  },
+  "usage.checking": {
+    "en": "Checking…",
+    "of": "e01979985f21"
+  },
+  "usage.on": {
+    "en": "On. Saved for this computer, not in your surveys.",
+    "of": "b5d88ecd9ba3"
+  },
+  "usage.lastSent": {
+    "en": "Last sent: {event}, {time}.",
+    "of": "c574967ecf3d"
+  },
+  "usage.nothingSent": {
+    "en": "Nothing sent from this computer yet.",
+    "of": "92ee648e559e"
+  },
+  "usage.why": {
+    "en": "Why",
+    "of": "449e09e0a83f"
+  },
+  "usage.whyBody": {
+    "en": "I build wifi-heatmapper on my own, and I only keep working on it if people actually use it. Anonymous counts of installs, app starts and measurements tell me that, and honestly keep me motivated. Nothing identifies you: no IP address is stored, and no network names or results are sent. You can turn it off any time.",
+    "of": "cac7a0495f2a"
+  },
+  "usage.sent": {
+    "en": "What's sent",
+    "of": "cc2318c90fc9"
+  },
+  "usage.sentBody": {
+    "en": "A measurement sends exactly this. Install (once) and App start (at most once a day) send the same without <code>speed_test</code>, which only says whether this survey runs speed tests, never what they measured. The install id is a random id made on this computer; it is only in the User-Agent header, which the server uses to count each install once a day and does not store.",
+    "of": "1d11d51419a4"
+  },
+  "usage.turnOff": {
+    "en": "To turn it off without opening the app, start it with <code>{variable}=0</code> or <code>DO_NOT_TRACK=1</code>. <link>Privacy and usage counts</link> lists everything in detail.",
+    "of": "c4ea9bdcabfb"
+  },
+  "points.selectAll": {
+    "en": "Select all rows on this page",
+    "of": "6e286f8ca91f"
+  },
+  "points.select": {
+    "en": "Select {id}",
+    "of": "6315a6a7a3e5"
+  },
+  "points.use": {
+    "en": "Use {id} in heat maps",
+    "of": "4cc35fc541a0"
+  },
+  "column.point": {
+    "en": "Point",
+    "of": "6af2c94f5167"
+  },
+  "column.name": {
+    "en": "Name",
+    "of": "a3df4de5e911"
+  },
+  "column.used": {
+    "en": "Used",
+    "of": "185c27f9606f"
+  },
+  "column.signalPercent": {
+    "en": "Signal %",
+    "of": "2e39144ee592"
+  },
+  "column.signalDbm": {
+    "en": "Signal dBm",
+    "of": "54ae822bee09"
+  },
+  "column.noise": {
+    "en": "Noise dBm",
+    "of": "45f822761413"
+  },
+  "column.snr": {
+    "en": "SNR dB",
+    "of": "e2dc9f4e1f01"
+  },
+  "column.band": {
+    "en": "Band",
+    "of": "ce945005862b"
+  },
+  "column.channel": {
+    "en": "Channel",
+    "of": "df6fc529e1aa"
+  },
+  "column.ap": {
+    "en": "Access point",
+    "of": "f9133857c059"
+  },
+  "column.network": {
+    "en": "Network",
+    "of": "c2ba835da754"
+  },
+  "column.download": {
+    "en": "Download Mbps",
+    "of": "ba575c260c8d"
+  },
+  "column.upload": {
+    "en": "Upload Mbps",
+    "of": "44b241e4baa1"
+  },
+  "column.udpDownload": {
+    "en": "UDP download Mbps",
+    "of": "323103912fa1"
+  },
+  "column.udpUpload": {
+    "en": "UDP upload Mbps",
+    "of": "ff4a1155acdb"
+  },
+  "column.security": {
+    "en": "Security",
+    "of": "8790745eec65"
+  },
+  "column.txRate": {
+    "en": "TX rate",
+    "of": "c0e624c5331e"
+  },
+  "column.standard": {
+    "en": "Wi-Fi standard",
+    "of": "6a2fbbda04a4"
+  },
+  "column.width": {
+    "en": "Width MHz",
+    "of": "65d12ebe00fd"
+  },
+  "column.measured": {
+    "en": "Measured",
+    "of": "7d456fc9ac6b"
+  },
+  "points.ignored": {
+    "en": "(ignored)",
+    "of": "3a8737ea80a7"
+  },
+  "points.intro": {
+    "en": "Every measurement in this survey. Switch a point off to leave it out of the heat maps, or delete the ones that went wrong.",
+    "of": "9ce7a8fb7e09"
+  },
+  "points.csv": {
+    "en": "Export CSV",
+    "of": "6e65aeb3a28f"
+  },
+  "points.filter": {
+    "en": "Filter points",
+    "of": "04b419f17536"
+  },
+  "points.columns": {
+    "en": "Columns",
+    "of": "416d1f3e7848"
+  },
+  "points.selected": {
+    "en": {
+      "one": "{count} selected",
+      "other": "{count} selected"
+    },
+    "of": "ae3a634d7d3c"
+  },
+  "points.useSelected": {
+    "en": "Use",
+    "of": "185c27f9606f"
+  },
+  "points.ignoreSelected": {
+    "en": "Ignore",
+    "of": "84e159c5501e"
+  },
+  "points.deleteTitle": {
+    "en": {
+      "one": "Delete {count} point?",
+      "other": "Delete {count} points?"
+    },
+    "of": "12fd718dbf5f"
+  },
+  "points.deleteBody": {
+    "en": "They are removed from this survey. This cannot be undone.",
+    "of": "2db8d506eff0"
+  },
+  "points.clear": {
+    "en": "Clear",
+    "of": "827c69588626"
+  },
+  "points.none": {
+    "en": "No measurements yet. Take some on the Floor plan tab.",
+    "of": "d9d1b1861f97"
+  },
+  "points.noMatch": {
+    "en": "No points match the filter.",
+    "of": "879b0a55c0ca"
+  },
+  "points.noSpeedYet": {
+    "en": "Speed columns appear once a point has a speed reading. None has one yet: check the speed setup in <link>Settings</link>.",
+    "of": "a0cc794457ad"
+  },
+  "points.signalOnly": {
+    "en": "This survey measures signal only, so there are no speed columns. To measure speed too, choose Signal and speed in <link>Settings</link>.",
+    "of": "f71fd24fa2d5"
+  },
+  "points.page": {
+    "en": "Page {page} of {pages}",
+    "of": "96ae0077dc42"
+  },
+  "points.previous": {
+    "en": "Previous",
+    "of": "4c878afc9f09"
+  },
+  "points.next": {
+    "en": "Next",
+    "of": "1bcb0ae2a77e"
+  },
+  "point.signal": {
+    "en": "Signal",
+    "of": "01f1e93c29be"
+  },
+  "point.noise": {
+    "en": "Noise",
+    "of": "83433289ca66"
+  },
+  "point.snr": {
+    "en": "Signal-to-noise",
+    "of": "6b2ac0b4c0d6"
+  },
+  "point.network": {
+    "en": "Network",
+    "of": "c2ba835da754"
+  },
+  "point.speed": {
+    "en": "Speed",
+    "of": "4452cadefa38"
+  },
+  "point.measured": {
+    "en": "Measured",
+    "of": "7d456fc9ac6b"
+  },
+  "point.ap": {
+    "en": "Access point",
+    "of": "f9133857c059"
+  },
+  "point.channel": {
+    "en": "Channel",
+    "of": "df6fc529e1aa"
+  },
+  "point.speeds": {
+    "en": "Download / upload",
+    "of": "0fe05de26266"
+  },
+  "point.udp": {
+    "en": "Fixed rate (UDP)",
+    "of": "ed0599a13b65"
+  },
+  "point.notAvailable": {
+    "en": "not available",
+    "of": "a80be3c6de9b"
+  },
+  "point.notMeasured": {
+    "en": "not measured",
+    "of": "db547cfb456b"
+  },
+  "point.inRange": {
+    "en": {
+      "one": "{count} access point in range",
+      "other": "{count} access points in range"
+    },
+    "of": "dca7f4f2185b"
+  },
+  "point.useThis": {
+    "en": "Use this point in heat maps",
+    "of": "0b9c597f1d64"
+  },
+  "point.used": {
+    "en": "Used in heat maps",
+    "of": "07462ae3c86a"
+  },
+  "point.ignored": {
+    "en": "Ignored",
+    "of": "da30d1a059ca"
+  },
+  "point.againHint": {
+    "en": "Stand at this point first. The new reading replaces this one.",
+    "of": "71ece1abc535"
+  },
+  "point.measureAgain": {
+    "en": "Measure again",
+    "of": "1e302e672e29"
+  },
+  "point.deleteTitle": {
+    "en": "Delete {name}?",
+    "of": "284369fb37ab"
+  },
+  "point.deleteBody": {
+    "en": "The measurement is removed from this survey. This cannot be undone.",
+    "of": "3fe9748b8023"
+  },
+  "point.delete": {
+    "en": "Delete point",
+    "of": "e806e2cbc2f0"
+  },
+  "point.rename": {
+    "en": "Rename this point",
+    "of": "9e4b9aa73706"
+  },
+  "point.renameShort": {
+    "en": "Rename",
+    "of": "cc83b2ffb14a"
+  },
+  "point.nameOf": {
+    "en": "Name of {id}",
+    "of": "e6d31cb8cfa2"
+  },
+  "ap.name": {
+    "en": "Access point name",
+    "of": "b5c9db590915"
+  },
+  "ap.note": {
+    "en": "Note",
+    "of": "50531db8bf9d"
+  },
+  "ap.notePlaceholder": {
+    "en": "Model, height, which way the antennas point",
+    "of": "a624158c6b1a"
+  },
+  "ap.icon": {
+    "en": "Icon",
+    "of": "1feca20aca9f"
+  },
+  "ap.icon.router": {
+    "en": "Router",
+    "of": "fadb5b2c7ccd"
+  },
+  "ap.icon.wifi": {
+    "en": "Mesh node or extender",
+    "of": "48dee91d789c"
+  },
+  "ap.icon.tower": {
+    "en": "Outdoor access point",
+    "of": "4b4a2b17b172"
+  },
+  "ap.drag": {
+    "en": "Drag the marker to move it.",
+    "of": "763a0e5dce34"
+  },
+  "ap.remove": {
+    "en": "Remove",
+    "of": "57b284ff3128"
+  },
+  "ap.measuredFrom": {
+    "en": "Measured from this access point",
+    "of": "61c8ff4d8ee1"
+  },
+  "ap.noneMeasured": {
+    "en": "Measure a few spots first. The access points they connect to are listed here, nearest first.",
+    "of": "b12b5e548734"
+  },
+  "ap.points": {
+    "en": {
+      "one": "{count} point",
+      "other": "{count} points"
+    },
+    "of": "abfbaa30e577"
+  },
+  "ap.heardAt": {
+    "en": {
+      "one": "in range at {count} point",
+      "other": "in range at {count} points"
+    },
+    "of": "d606a7c2b25a"
+  },
+  "ap.named": {
+    "en": "named \"{name}\"",
+    "of": "f2fb2486df8e"
+  },
+  "ap.tick": {
+    "en": "Tick the ones it broadcasts (often one per band). Their points then show “{name}” instead of a MAC address.",
+    "of": "6565929b0943"
+  },
+  "apNames.bandSeparator": {
+    "en": " and ",
+    "of": "2f24f5aa6ab6"
+  },
+  "apNames.invalid": {
+    "en": "A MAC address has 12 hex digits, e.g. 9E:05:D6:96:E8:30, or ends with *",
+    "of": "efb522c322cb"
+  },
+  "apNames.none": {
+    "en": "No access points named yet.",
+    "of": "f6339c5764eb"
+  },
+  "apNames.example": {
+    "en": "Living room AP",
+    "of": "f10ddca9eebc"
+  },
+  "apNames.mac": {
+    "en": "MAC address",
+    "of": "fd3aee6129b6"
+  },
+  "apNames.remove": {
+    "en": "Remove access point",
+    "of": "59dffda1a06f"
+  },
+  "apNames.prefix": {
+    "en": "End a MAC address with * to match every address that starts with it.",
+    "of": "9876a4954120"
+  },
+  "apNames.add": {
+    "en": "Add access point",
+    "of": "7634f3c51feb"
+  },
+  "apNames.unnamed": {
+    "en": "Measured, not named yet",
+    "of": "ddec778965a0"
+  },
+  "apNames.unnamedHint": {
+    "en": "One access point often has an address for each band. Give them one name, or end each name with the last characters of its address to tell them apart.",
+    "of": "c41df7bf4be3"
+  },
+  "apNames.nameFor": {
+    "en": "Name for {address}",
+    "of": "f82550a8153e"
+  },
+  "apNames.exampleFor": {
+    "en": "e.g. living-room-{end}",
+    "of": "68d7da2c796a"
+  },
+  "copy.speed": {
+    "en": "Speed settings",
+    "of": "3cdd1f6b3e57"
+  },
+  "copy.speed.inList": {
+    "en": "speed settings",
+    "of": "3cdd1f6b3e57"
+  },
+  "copy.speed.detail": {
+    "en": "What to measure, the speed test server, duration and extra iperf3 options",
+    "of": "6f42e0ce397e"
+  },
+  "copy.apNames": {
+    "en": "Access point names",
+    "of": "b5c9db590915"
+  },
+  "copy.apNames.inList": {
+    "en": "access point names",
+    "of": "b5c9db590915"
+  },
+  "copy.apNames.detail": {
+    "en": "The names you gave your access points",
+    "of": "d038ffb7965e"
+  },
+  "copy.heatmapLook": {
+    "en": "Heat map look",
+    "of": "392ac56c5137"
+  },
+  "copy.heatmapLook.inList": {
+    "en": "heat map look",
+    "of": "392ac56c5137"
+  },
+  "copy.heatmapLook.detail": {
+    "en": "Spot size, opacity, reading labels, colours and fixed colour scales",
+    "of": "c310c4fa4699"
+  },
+  "copy.done": {
+    "en": "{parts} from {survey}.",
+    "of": "eada73f92459"
+  },
+  "copy.doneTitle": {
+    "en": "Settings copied",
+    "of": "da54d2274acc"
+  },
+  "copy.open": {
+    "en": "Copy settings from…",
+    "of": "f8cc8d6c2762"
+  },
+  "copy.title": {
+    "en": "Copy settings from another survey",
+    "of": "c8f3868ec51c"
+  },
+  "copy.into": {
+    "en": "Into {survey}. Its points and floor plan stay as they are.",
+    "of": "250861dd7484"
+  },
+  "copy.loading": {
+    "en": "Loading surveys…",
+    "of": "206cdef04345"
+  },
+  "copy.none": {
+    "en": "There are no other surveys yet. Set up one floor plan, then copy its settings to the next.",
+    "of": "9be72845daea"
+  },
+  "copy.from": {
+    "en": "Copy from",
+    "of": "6fef612d7cfe"
+  },
+  "copy.what": {
+    "en": "What to copy",
+    "of": "2fe474b9c12f"
+  },
+  "copy.copying": {
+    "en": "Copying…",
+    "of": "38486c2dc01f"
+  },
+  "copy.copy": {
+    "en": "Copy",
+    "of": "435f6d8be755"
+  },
+  "about.folderFailed": {
+    "en": "Could not open the data folder",
+    "of": "f7b7a783c399"
+  },
+  "about.folderFailedBody": {
+    "en": "Open it yourself with the path shown in About.",
+    "of": "02be72e2938c"
+  },
+  "about.version": {
+    "en": "Version",
+    "of": "d5a6508a6c82"
+  },
+  "about.os": {
+    "en": "Operating system",
+    "of": "5cc75d48eaad"
+  },
+  "about.dataDir": {
+    "en": "Data folder",
+    "of": "e5ae17f43118"
+  },
+  "about.measurements": {
+    "en": "Measurements",
+    "of": "3db0ba113245"
+  },
+  "about.helper": {
+    "en": "Wi-Fi helper",
+    "of": "bd5825bc6cb9"
+  },
+  "about.notInstalled": {
+    "en": "not installed",
+    "of": "8e64df32b2ef"
+  },
+  "common.yes": {
+    "en": "yes",
+    "of": "a89a2d7a40b9"
+  },
+  "common.no": {
+    "en": "no",
+    "of": "971d44575422"
+  },
+  "about.mock": {
+    "en": "mock (synthetic)",
+    "of": "1c4aa0c3fb37"
+  },
+  "about.real": {
+    "en": "real",
+    "of": "0050dd5a0039"
+  },
+  "about.helperMissing": {
+    "en": "not built (uses wdutil and sudo)",
+    "of": "15933da22b38"
+  },
+  "about.title": {
+    "en": "About WiFi Heatmapper",
+    "of": "f1e4fefc3400"
+  },
+  "about.short": {
+    "en": "About",
+    "of": "9cdac49919ea"
+  },
+  "about.what": {
+    "en": "Measures Wi-Fi signal strength, and optionally speed, where you stand, and draws heat maps on your floor plan. Your surveys stay on this computer.",
+    "of": "05cd104a241a"
+  },
+  "about.openFolder": {
+    "en": "Open folder",
+    "of": "da8bcedc2cdc"
+  },
+  "about.help": {
+    "en": "Something not working? <report>Report a problem</report>: it fills in these details for you. Read the <guide>user guide</guide> or the <faq>FAQ</faq>.",
+    "of": "dbc3f371ee01"
+  },
+  "about.agent": {
+    "en": "An AI agent such as Claude can guide you through a survey and explain the result: <link>how to set it up</link>.",
+    "of": "a9aa21d6fbe4"
+  },
+  "help.title": {
+    "en": "Help",
+    "of": "8065d0033a60"
+  },
+  "report.title": {
+    "en": "Report a problem",
+    "of": "2698e1092f8b"
+  },
+  "help.docs": {
+    "en": "Docs",
+    "of": "dc1b248d7b9a"
+  },
+  "help.whatsNew": {
+    "en": "What's new",
+    "of": "77a37f97db76"
+  },
+  "error.serverAnswered": {
+    "en": "The server answered {status}.",
+    "of": "3c714ac1f632"
+  },
+  "report.intro": {
+    "en": "Wi-Fi works differently on every system and version. Reports like yours are how we fix it.",
+    "of": "43837e03d64e"
+  },
+  "report.network": {
+    "en": "Include network names and addresses",
+    "of": "0fd3db55d9ac"
+  },
+  "report.networkHint": {
+    "en": "Off: they show as <ssid-1>, <mac-1>, <ip-1>. Your sudo password is never included.",
+    "of": "9513e7eed69a"
+  },
+  "report.what": {
+    "en": "What will be shared",
+    "of": "f002573a49fa"
+  },
+  "report.lines": {
+    "en": {
+      "one": "details and the last {count} log lines",
+      "other": "details and the last {count} log lines"
+    },
+    "of": "e5191ecca6f8"
+  },
+  "report.failed": {
+    "en": "Could not collect the details: {error}",
+    "of": "782529bbea21"
+  },
+  "common.tryAgain": {
+    "en": "Try again",
+    "of": "c1e6594c490a"
+  },
+  "report.collecting": {
+    "en": "Collecting details…",
+    "of": "4291726bd2e4"
+  },
+  "report.tooLong": {
+    "en": "This is too long for a link, so the issue gets a short summary. “Open GitHub issue” copies everything first: paste it where the issue says “{hint}”",
+    "of": "352ad16bd545"
+  },
+  "report.copyFailed": {
+    "en": "Could not copy. Select the text above and copy it yourself.",
+    "of": "0e83233a6a3a"
+  },
+  "report.footer": {
+    "en": "Opens GitHub in your browser. Nothing is sent until you submit it there.",
+    "of": "a1f60d0cdcae"
+  },
+  "report.copied": {
+    "en": "Copied",
+    "of": "94a13ba81cb4"
+  },
+  "report.copy": {
+    "en": "Copy diagnostics",
+    "of": "7f71dc578a18"
+  },
+  "report.open": {
+    "en": "Open GitHub issue",
+    "of": "4011b8c6f8d7"
+  },
+  "zoom.keys": {
+    "en": "{label}. Plus and minus zoom, 0 fits, arrow keys pan.",
+    "of": "f8a95804b5e0"
+  },
+  "zoom.role": {
+    "en": "zoomable image",
+    "of": "ea832f55d4e0"
+  },
+  "zoom.level": {
+    "en": "Zoom {zoom}",
+    "of": "dbd628574985"
+  },
+  "zoom.out": {
+    "en": "Zoom out",
+    "of": "4810fff39577"
+  },
+  "zoom.in": {
+    "en": "Zoom in",
+    "of": "c5cfd170e3c2"
+  },
+  "zoom.fit": {
+    "en": "Fit to view",
+    "of": "dbf737c641ba"
+  },
+  "image.enlargeThis": {
+    "en": "Enlarge {title}",
+    "of": "e43310d92813"
+  },
+  "image.enlarge": {
+    "en": "Enlarge",
+    "of": "c5cfd170e3c2"
+  },
+  "image.download": {
+    "en": "Download PNG",
+    "of": "f1012630747b"
+  },
+  "image.none": {
+    "en": "No image to show.",
+    "of": "38c6b76fa239"
+  },
+  "radius.title": {
+    "en": "Radius",
+    "of": "b2f0d33baa21"
+  },
+  "radius.help": {
+    "en": "How far each measurement reaches. Increase it until neighbouring spots merge into one surface; decrease it to see more detail. The automatic value is based on how spread out your points are.",
+    "of": "f7afbac131c2"
+  },
+  "radius.auto": {
+    "en": "{value} px (auto)",
+    "of": "4820ab0c7c55"
+  },
+  "radius.value": {
+    "en": "{value} px",
+    "of": "ae99b2fa8f39"
+  },
+  "radius.thumb": {
+    "en": "Radius of each heat spot",
+    "of": "f1f6fc4e5329"
+  },
+  "radius.reset": {
+    "en": "Back to automatic",
+    "of": "bc58283ef1db"
+  },
+  "scale.signalStrength": {
+    "en": "Default: 0–100%.",
+    "of": "37c008e4f12d"
+  },
+  "scale.snr": {
+    "en": "Default: 0–50 dB.",
+    "of": "fa94dec7d238"
+  },
+  "scale.jitterMs": {
+    "en": "Default: 0–90 ms. Green up to about 40.",
+    "of": "9e5f6419fef1"
+  },
+  "scale.packetLoss": {
+    "en": "Default: 0–5%. Green up to about 2.",
+    "of": "14c58991caf6"
+  },
+  "scale.retransmits": {
+    "en": "Automatic: 0 to this map's maximum, at least 100.",
+    "of": "9831ee0309b0"
+  },
+  "scale.speed": {
+    "en": "Automatic: red below 5 Mbps, green from 25.",
+    "of": "b98bbfb0f0cb"
+  },
+  "scale.automatic": {
+    "en": "Automatic: 0 to this map's maximum.",
+    "of": "b2f9353368c9"
+  },
+  "scale.fixedFor": {
+    "en": "Fixed scale for {map}",
+    "of": "27a022f7ccc0"
+  },
+  "scale.lower": {
+    "en": "Lower",
+    "of": "eda02c2a40e2"
+  },
+  "scale.upper": {
+    "en": "Upper",
+    "of": "3ec7d2801262"
+  },
+  "scale.lowerOf": {
+    "en": "{map} lower value",
+    "of": "afdffea1d639"
+  },
+  "scale.upperOf": {
+    "en": "{map} upper value",
+    "of": "3b490995b74c"
+  },
+  "scale.invalid": {
+    "en": "Lower must be 0 or more and less than upper.",
+    "of": "16c48acb202a"
+  },
+  "scale.invalidPercent": {
+    "en": "Lower must be 0 or more and less than upper. Upper must be 100 or less.",
+    "of": "aba7ed5f3bd4"
+  },
+  "look.open": {
+    "en": "Colours and opacity",
+    "of": "70bac85e2952"
+  },
+  "look.title": {
+    "en": "Heat map colours",
+    "of": "644bc19a83ab"
+  },
+  "look.intro": {
+    "en": "Green is good. The signal scale runs from 0% (no signal, -100 dBm) to 100% (-40 dBm). Speed maps are green from 25 Mbps, and use these colours once you change them or set a fixed scale.",
+    "of": "c4f775799a83"
+  },
+  "look.stops": {
+    "en": "Colour stops",
+    "of": "d8c0786ae5b4"
+  },
+  "look.max": {
+    "en": "Opacity at strongest",
+    "of": "889c10206892"
+  },
+  "look.maxHelp": {
+    "en": "How much the heat map covers the floor plan where the signal is strongest. 0 is invisible, 1 is solid.",
+    "of": "eb8d02ce801f"
+  },
+  "look.min": {
+    "en": "Opacity at weakest",
+    "of": "9df13bc7b7b5"
+  },
+  "look.minHelp": {
+    "en": "Opacity where the signal is weakest.",
+    "of": "c8ad9589ef49"
+  },
+  "labels.title": {
+    "en": "Labels",
+    "of": "9eb0af97c3d8"
+  },
+  "labels.show": {
+    "en": "Show readings at points",
+    "of": "bad79abe51b9"
+  },
+  "labels.hint": {
+    "en": "Put each measurement's value on its spot, on the colour of its dot on the floor plan.",
+    "of": "6879ba2ed721"
+  },
+  "labels.size": {
+    "en": "Text size",
+    "of": "14613eb70c5a"
+  },
+  "labels.sizeThumb": {
+    "en": "Reading text size",
+    "of": "a0f0a064b1aa"
+  },
+  "labels.opacity": {
+    "en": "Background opacity",
+    "of": "f962a2bd4b81"
+  },
+  "labels.opacityThumb": {
+    "en": "Reading background opacity",
+    "of": "b8e4a7b7710a"
+  },
+  "labels.colour": {
+    "en": "Text colour",
+    "of": "99c03a02ccc1"
+  },
+  "gradient.position": {
+    "en": "Position",
+    "of": "2172296ffc05"
+  },
+  "gradient.colour": {
+    "en": "Colour",
+    "of": "e2374183f179"
+  },
+  "gradient.opacity": {
+    "en": "Opacity",
+    "of": "68aa7efa7769"
+  },
+  "gradient.stopPosition": {
+    "en": "Stop position",
+    "of": "5dd4bf5fdf40"
+  },
+  "gradient.stopColour": {
+    "en": "Stop colour",
+    "of": "9b3740c97012"
+  },
+  "gradient.stopOpacity": {
+    "en": "Stop opacity",
+    "of": "669dfde16eee"
+  },
+  "gradient.remove": {
+    "en": "Remove stop",
+    "of": "beac913ad9d6"
+  },
+  "gradient.add": {
+    "en": "Add stop",
+    "of": "b41bf6ad728b"
+  },
+  "gradient.reset": {
+    "en": "Reset to default",
+    "of": "dee0a6d11fe7"
+  },
+  "gradient.means": {
+    "en": "{percent}% signal, about {dbm} dBm",
+    "of": "2c38d7fbda33"
+  },
+  "survey.readFailed": {
+    "en": "Could not read the survey",
+    "of": "eafdafcbb882"
+  },
+  "survey.notSaved": {
+    "en": "Change not saved",
+    "of": "03ce0f89bf4b"
+  },
+  "survey.migrated": {
+    "en": "Survey data migrated",
+    "of": "60124b898311"
+  },
+  "survey.migratedBody": {
+    "en": {
+      "one": "Moved {count} survey(s) from browser storage into data/surveys/ as JSON files.",
+      "other": "Moved {count} survey(s) from browser storage into data/surveys/ as JSON files."
+    },
+    "of": "a10ac99660ba"
+  },
+  "error.none": {
+    "en": "No answer",
+    "of": "051fc46edb01"
+  },
+  "upload.imageTooLarge": {
+    "en": "The image is too large (at most {max} MB).",
+    "of": "c9ad378e3bb2"
+  },
+  "upload.notSaved": {
+    "en": "The file could not be saved. Use a PNG, JPEG or WebP image.",
+    "of": "903ba34dce89"
+  },
+  "upload.namesTaken": {
+    "en": "Every name like \"{name}\" is taken.",
+    "of": "d3a41040cef8"
+  },
+  "upload.fileTooLarge": {
+    "en": "The file is too large (at most {max} MB).",
+    "of": "a242f56ed1df"
+  },
+  "upload.surveyNotSaved": {
+    "en": "The survey could not be saved.",
+    "of": "1e46330de788"
+  },
+  "pdf.tooSlow": {
+    "en": "This PDF takes too long to draw. Export it as an image, or take a screenshot of the plan.",
+    "of": "52bdb74cdc53"
+  },
+  "pdf.password": {
+    "en": "This PDF is protected with a password. Save a copy without the password, or take a screenshot of the plan.",
+    "of": "e82c76db0dd8"
+  },
+  "pdf.damaged": {
+    "en": "This PDF can't be read. The file may be damaged.",
+    "of": "2f5fd530c32e"
+  },
+  "pdf.cantDraw": {
+    "en": "This PDF can't be drawn. Export it as an image, or take a screenshot of the plan.",
+    "of": "b6f530c3b059"
+  },
+  "pdf.tooLarge": {
+    "en": "This PDF is too large (at most 100 MB). Export just the floor plan page, or take a screenshot of it.",
+    "of": "72d74a8e10ea"
+  },
+  "measure.gone": {
+    "en": "The server no longer knows this measurement. Was it restarted?",
+    "of": "ec0c33b66997"
+  },
+  "measure.lostContact": {
+    "en": "Lost contact with the server. Is it still running?",
+    "of": "5440dfb183f7"
+  },
+  "measure.starting": {
+    "en": "Starting",
+    "of": "8ad698ae2fe1"
+  },
+  "measure.cancelled": {
+    "en": "Cancelled",
+    "of": "91962c677027"
+  },
+  "measure.wasCancelled": {
+    "en": "Measurement cancelled",
+    "of": "f1130709ebd3"
+  },
+  "measure.savedNoSpeed": {
+    "en": "Saved without speed",
+    "of": "89831512dfb7"
+  },
+  "measure.saved": {
+    "en": "Measurement saved",
+    "of": "5ef656fa9535"
+  },
+  "measure.failed": {
+    "en": "Could not measure",
+    "of": "067968f30119"
+  },
+  "common.dismiss": {
+    "en": "Dismiss",
+    "of": "a1e25e38896d"
+  },
+  "measure.wrongPassword": {
+    "en": "That password did not work. Enter the password you log in to this computer with.",
+    "of": "1c63a2774fee"
+  },
+  "measure.needsPassword": {
+    "en": "Reading the Wi-Fi signal here needs your computer's administrator (sudo) password.",
+    "of": "316fbfdd3c82"
+  },
+  "measure.passwordKept": {
+    "en": "Kept in memory until the app quits, never saved.",
+    "of": "9de1443c16cf"
+  },
+  "measure.noSignalHint": {
+    "en": "No usable Wi-Fi at this spot? Save it, so the map shows it.",
+    "of": "a37e8242c4a0"
+  },
+  "measure.saveNoSignal": {
+    "en": "Save as no signal",
+    "of": "eb33357f62e0"
+  },
+  "measure.report": {
+    "en": "Report this",
+    "of": "550ae73bd27c"
+  },
+  "measure.speedOff": {
+    "en": "Not measured (signal only)",
+    "of": "a63ebab0dc72"
+  },
+  "measure.inRange": {
+    "en": "In range",
+    "of": "626c923414c3"
+  },
+  "measure.noScan": {
+    "en": "Saved without the scan of access points. {reason}",
+    "of": "f06faa5489be"
+  },
+  "measure.openSettings": {
+    "en": "Open Settings",
+    "of": "97afcb07be02"
+  },
+  "measure.stay": {
+    "en": "Stay where you are until it finishes.",
+    "of": "dcbe419af792"
+  },
+  "plan.loadFailed": {
+    "en": "The floor plan \"{name}\" could not be loaded. Pick another one at the top of the page.",
+    "of": "d2aec465fa09"
+  },
+  "plan.intro": {
+    "en": "Stand where you want to measure, then click that spot on the plan. Click a dot to see its details or measure it again; drag it to move it.",
+    "of": "58d97391ab0c"
+  },
+  "plan.sampleHint": {
+    "en": "Mock mode only: fills the plan with synthetic points",
+    "of": "cf0f72dd7340"
+  },
+  "plan.sample": {
+    "en": "Add sample points",
+    "of": "365542f614ef"
+  },
+  "plan.addApHint": {
+    "en": "Mark where a router or access point is. It does not change the heat maps.",
+    "of": "3f5e1628a06e"
+  },
+  "plan.addAp": {
+    "en": "Add access point",
+    "of": "7634f3c51feb"
+  },
+  "plan.loadingSurvey": {
+    "en": "Loading survey",
+    "of": "ab246d56a579"
+  },
+  "plan.loading": {
+    "en": "Loading floor plan",
+    "of": "0aa0c50123f3"
+  },
+  "plan.placeHint": {
+    "en": "Click where the access point is. Esc cancels.",
+    "of": "f491f881fd9f"
+  },
+  "plan.step1": {
+    "en": "Click where you are standing to take the first measurement",
+    "of": "ad5a9cde2c05"
+  },
+  "plan.step2": {
+    "en": "Now walk to another room and click where you are",
+    "of": "5375eaed040a"
+  },
+  "plan.step3": {
+    "en": {
+      "one": "{count} spots so far. A dozen or so, spread over the plan, make a good map.",
+      "other": "{count} spots so far. A dozen or so, spread over the plan, make a good map."
+    },
+    "of": "cb8ac5a52ebe"
+  },
+  "plan.seeMap": {
+    "en": "See the heat map",
+    "of": "211cc13b4fb7"
+  },
+  "metric.signalStrength": {
+    "en": "Signal strength",
+    "of": "0e28ead6bb22"
+  },
+  "metric.snr": {
+    "en": "Signal-to-noise ratio",
+    "of": "6b2ac0b4c0d6"
+  },
+  "metric.tcpDownload": {
+    "en": "Download speed",
+    "of": "0cb8231ea1ad"
+  },
+  "metric.tcpUpload": {
+    "en": "Upload speed",
+    "of": "a1d299afccdf"
+  },
+  "property.bitsPerSecond": {
+    "en": "Speed (Mbps)",
+    "of": "e4fd8dee6c67"
+  },
+  "property.jitterMs": {
+    "en": "Jitter, delay variation (ms)",
+    "of": "fd5cdaa3f505"
+  },
+  "property.packetLoss": {
+    "en": "Lost packets (%)",
+    "of": "d5260d829b7e"
+  },
+  "property.retransmits": {
+    "en": "Resent data (retransmits)",
+    "of": "8745db7e75da"
+  },
+  "property.jitterMs.inTitle": {
+    "en": "jitter, delay variation (ms)",
+    "of": "fd5cdaa3f505"
+  },
+  "property.packetLoss.inTitle": {
+    "en": "lost packets (%)",
+    "of": "d5260d829b7e"
+  },
+  "property.retransmits.inTitle": {
+    "en": "resent data (retransmits)",
+    "of": "8745db7e75da"
+  },
+  "property.fixedRate": {
+    "en": "fixed rate",
+    "of": "7ffe5c79d6e0"
+  },
+  "property.download": {
+    "en": "download",
+    "of": "62c1206ada3c"
+  },
+  "map.speed": {
+    "en": "{metric} (Mbps)",
+    "of": "d9a75e514cab"
+  },
+  "map.detail": {
+    "en": "{metric}: {detail}",
+    "of": "7e81e6c5f33c"
+  },
+  "map.signalStrength": {
+    "en": "Signal strength (%)",
+    "of": "578d97bd47c9"
+  },
+  "map.snr": {
+    "en": "Signal-to-noise ratio (dB)",
+    "of": "0f714d3b2dd5"
+  },
+  "map.before": {
+    "en": "Before: {title}",
+    "of": "c8643d413871"
+  },
+  "map.after": {
+    "en": "After: {title}",
+    "of": "d4d242bdc2ac"
+  },
+  "scan.best": {
+    "en": "Best signal",
+    "of": "b3066ca9158b"
+  },
+  "scan.band": {
+    "en": "Per band",
+    "of": "cf0cb67dbcbc"
+  },
+  "scan.accessPoint": {
+    "en": "Per access point",
+    "of": "14f4be7041a4"
+  },
+  "heatmaps.intro": {
+    "en": "Adjust the radius until the spots grow together, then download the maps you need.",
+    "of": "32c998395e41"
+  },
+  "heatmaps.show": {
+    "en": "Show",
+    "of": "2145d3b56341"
+  },
+  "heatmaps.noNoise": {
+    "en": "Signal-to-noise ratio needs noise readings. macOS and some Linux Wi-Fi drivers report them; Windows does not.",
+    "of": "4606ec15549f"
+  },
+  "scan.title": {
+    "en": "Scanned signal",
+    "of": "bc4a9fe05672"
+  },
+  "heatmaps.noSpeedYet": {
+    "en": "Speed maps appear once a point has a speed reading. None has one yet: check the speed setup in <link>Settings</link>.",
+    "of": "ab5eede4658a"
+  },
+  "heatmaps.signalOnly": {
+    "en": "This survey measures signal only. To add speed maps, choose Signal and speed in <link>Settings</link>.",
+    "of": "a5699ffdc1f4"
+  },
+  "scan.intro": {
+    "en": "What every access point reaches, not only the one this computer was connected to.",
+    "of": "c65968ffe8d4"
+  },
+  "scan.maps": {
+    "en": "Scanned signal maps",
+    "of": "d88cc5bc4249"
+  },
+  "heatmaps.speedDetail": {
+    "en": "Speed detail",
+    "of": "1e8132665228"
+  },
+  "scale.title": {
+    "en": "Colour scales",
+    "of": "8aa0310b8744"
+  },
+  "scale.settings": {
+    "en": "Colour scale settings",
+    "of": "6741ad133e63"
+  },
+  "heatmaps.legendPercent": {
+    "en": "Signal legend in percent",
+    "of": "e274f7eb8633"
+  },
+  "heatmaps.legendDbm": {
+    "en": "Signal legend in dBm",
+    "of": "3efe362c1758"
+  },
+  "heatmaps.used": {
+    "en": {
+      "one": "{used} of {count} point used",
+      "other": "{used} of {count} points used"
+    },
+    "of": "f9a79640a726"
+  },
+  "heatmaps.usedRendering": {
+    "en": {
+      "one": "{used} of {count} point used, rendering",
+      "other": "{used} of {count} points used, rendering"
+    },
+    "of": "3dc6e0ff40db"
+  },
+  "heatmaps.empty": {
+    "en": "No measurements yet",
+    "of": "1fd60413f68e"
+  },
+  "heatmaps.emptyBody": {
+    "en": "Take a few measurements on the Floor plan tab and the heat maps appear here.",
+    "of": "275320e04719"
+  },
+  "map.scanned": {
+    "en": "Scanned: {title}",
+    "of": "781e2dac574a"
+  },
+  "heatmaps.noScan": {
+    "en": "None of the points in use has a scan.",
+    "of": "18c0f485fcb5"
+  },
+  "heatmaps.failed": {
+    "en": "Could not render this map.",
+    "of": "5238f458fb11"
+  },
+  "heatmaps.noNoiseHere": {
+    "en": "None of the points in use has a noise reading.",
+    "of": "9c3f1f740e4b"
+  },
+  "heatmaps.noData": {
+    "en": "None of the points in use has this measurement.",
+    "of": "30a84f8374fe"
+  },
+  "map.scannedUnit": {
+    "en": "Scanned signal: {title} ({unit})",
+    "of": "6291af9a7371"
+  },
+  "map.signalUnit": {
+    "en": "Signal strength ({unit})",
+    "of": "0567ccf37332"
+  },
+  "server.wifiOff": {
+    "en": "Wi-Fi is off. Turn it on and try again.",
+    "of": "b889b9252f57"
+  },
+  "server.notConnected": {
+    "en": "Wi-Fi is not connected. Connect to a Wi-Fi network and try again.",
+    "of": "5bf91451c97a"
+  },
+  "server.sudoInvalid": {
+    "en": "Please enter a valid sudo password.",
+    "of": "72f67cc4e686"
+  },
+  "server.sudoMissingApp": {
+    "en": "Please set sudo password. The app's Wi-Fi helper did not work, so macOS needs it.",
+    "of": "a6f2762a8fd5"
+  },
+  "server.sudoMissing": {
+    "en": "Please set sudo password. It is required on macOS unless you build the Wi-Fi helper (npm run build:macos-helper).",
+    "of": "700676535613"
+  },
+  "server.unreachable": {
+    "en": "Can't reach the speed test server at {where}. Check that iperf3 -s is running there and that no firewall blocks the port.",
+    "of": "3f61987b8713"
+  },
+  "server.badAddress": {
+    "en": "\"{address}\" is not a valid speed test server address. Use a host name or IP address, optionally followed by :port.",
+    "of": "932ec909d3aa"
+  },
+  "server.noServer": {
+    "en": "No speed test server is set.",
+    "of": "a57cca71aa08"
+  },
+  "server.iperfMissing": {
+    "en": "iperf3 is not installed on this computer, so the speed test was skipped. Install iperf3, or switch to signal only in Settings.",
+    "of": "9409e6ff7944"
+  },
+  "server.skippedSetServer": {
+    "en": "{reason} The speed test was skipped. Set the server in Settings, or switch to signal only.",
+    "of": "19d3da7645f6"
+  },
+  "server.badDuration": {
+    "en": "The speed test duration must be at least 1 second. The speed test was skipped.",
+    "of": "23cd2e852288"
+  },
+  "server.skippedBecause": {
+    "en": "{reason} The speed test was skipped.",
+    "of": "dc4ad139ebb1"
+  },
+  "server.speedFailed": {
+    "en": "The speed test failed ({detail}). The signal reading was saved without speed.",
+    "of": "c804525511a8"
+  },
+  "server.off": {
+    "en": "Off",
+    "of": "a1e25e38896d"
+  },
+  "server.skipped": {
+    "en": "Skipped",
+    "of": "721390faba53"
+  },
+  "server.scanHidden": {
+    "en": "The scan found networks, but the system hides their addresses (on macOS, allow Location access for the Wi-Fi helper).",
+    "of": "75dad728532c"
+  },
+  "server.scanEmpty": {
+    "en": "The scan found no networks.",
+    "of": "1b41213c4981"
+  },
+  "server.beginning": {
+    "en": "Measurement beginning",
+    "of": "01bc8d4ab853"
+  },
+  "server.measuring": {
+    "en": "Measuring Wi-Fi",
+    "of": "e61cef317c7f"
+  },
+  "server.noInfo": {
+    "en": "No Wi-Fi information returned.",
+    "of": "ca11dbb02233"
+  },
+  "server.testingTCPDown": {
+    "en": "Testing download speed",
+    "of": "ce4fd5067cfc"
+  },
+  "server.testingTCPUp": {
+    "en": "Testing upload speed",
+    "of": "d65ee396ceac"
+  },
+  "server.testingUDPDown": {
+    "en": "Testing download speed (UDP)",
+    "of": "032ff29bc83e"
+  },
+  "server.testingUDPUp": {
+    "en": "Testing upload speed (UDP)",
+    "of": "f43acc4a76c5"
+  },
+  "server.scanning": {
+    "en": "Scanning access points",
+    "of": "30a513fb7ccc"
+  },
+  "server.scanningShort": {
+    "en": "Scanning",
+    "of": "276a64656d46"
+  },
+  "server.scanFailed": {
+    "en": "Failed",
+    "of": "08729fca199d"
+  },
+  "server.accessPoints": {
+    "en": {
+      "one": "{count} access point",
+      "other": "{count} access points"
+    },
+    "of": "dc9d86c61936"
+  },
+  "server.measuringNetwork": {
+    "en": "Measuring Wi-Fi ({network})",
+    "of": "56dee7d10c72"
+  },
+  "server.wifiChanged": {
+    "en": "Wi-Fi connection changed during the measurement (different access point, band or channel). Stay in one place and try again.",
+    "of": "2a861b717203"
+  },
+  "server.saving": {
+    "en": "Saving",
+    "of": "f7b770ecb469"
+  },
+  "server.invalidServer": {
+    "en": "Invalid speed test server \"{server}\"",
+    "of": "5926fb8a2a27"
+  },
+  "server.savedNoSpeed": {
+    "en": "Saved without speed",
+    "of": "89831512dfb7"
+  },
+  "server.complete": {
+    "en": "Measurement complete",
+    "of": "8afa382497be"
+  },
+  "server.cancelled": {
+    "en": "Cancelled",
+    "of": "91962c677027"
+  },
+  "server.error": {
+    "en": "Error",
+    "of": "83bbca0abc38"
+  },
+  "server.failed": {
+    "en": "The measurement failed.",
+    "of": "baba83ce9ba3"
+  },
+  "server.wasCancelled": {
+    "en": "Measurement cancelled",
+    "of": "f1130709ebd3"
+  },
+  "server.pointDeleted": {
+    "en": "This point was deleted, so the new reading was not saved.",
+    "of": "6d3f419abbdc"
+  },
+  "server.timeout": {
+    "en": "The measurement did not finish in time.",
+    "of": "67d6c5752fec"
+  },
+  "server.noData": {
+    "en": "The measurement returned no data.",
+    "of": "d890fc5dcc07"
+  },
+  "server.notSaved": {
+    "en": "The measurement could not be saved: {error}",
+    "of": "b8c6d4d2ff1b"
+  },
+  "server.noSignal": {
+    "en": "No signal",
+    "of": "c1c7eee42369"
+  },
+  "server.scanNeedsHelper": {
+    "en": "Scanning access points on macOS needs the Wi-Fi helper (it comes with the desktop app).",
+    "of": "082600133886"
+  },
+  "server.cantScan": {
+    "en": "Cannot scan for access points: {error}",
+    "of": "7409270a9dd9"
+  },
+  "server.cantGetWifi": {
+    "en": "Can't getWifi: {error}",
+    "of": "03345898e13e"
+  },
+  "server.missingTools": {
+    "en": "Missing required tools: {tools}. Install them with your package manager (e.g., apt install iw).",
+    "of": "e659ec8f5944"
+  },
+  "server.cantGetInfo": {
+    "en": "Cannot get wifi info: {error}",
+    "of": "2c240115080b"
+  },
+  "server.noInterface": {
+    "en": "No managed Wi-Fi interface found. Connect a Wi-Fi adapter and try again.",
+    "of": "d8ddb84bfe81"
+  },
+  "server.cantReadLink": {
+    "en": "Cannot read Wi-Fi link information. Check Wi-Fi permissions or set the sudo password, then try again.",
+    "of": "5554dc610f78"
+  },
+  "server.noConnection": {
+    "en": "No connected Wi-Fi interface found. Connect to a Wi-Fi network and try again.",
+    "of": "8dd5b1991c3f"
+  },
+  "server.incompleteLink": {
+    "en": "Incomplete Wi-Fi link information. Try measuring again.",
+    "of": "b61ec16a3b42"
+  },
+  "server.windowsLocation": {
+    "en": "Windows needs location access to share Wi-Fi details. Open Settings → Privacy & security → Location, turn on Location services and “Let desktop apps access your location”, then try again.",
+    "of": "f21645f9d542"
+  },
+  "server.notLocalized": {
+    "en": "Could not read Wi-Fi info. Perhaps wifi-heatmapper is not localized for your system. See https://github.com/hnykda/wifi-heatmapper/issues/26 for details.",
+    "of": "aefc2cabb6bf"
+  },
+  "server.badBssid": {
+    "en": "Invalid BSSID when parsing netsh output: {bssid}",
+    "of": "705ea72797de"
+  },
+  "server.noProfile": {
+    "en": "No profile name found",
+    "of": "01986f15ed08"
+  },
+  "server.noSsid": {
+    "en": "Can't find an SSID for profile {profile}",
+    "of": "9c525ea14d36"
+  },
+  "server.windowsScan": {
+    "en": "Windows could not scan for access points: {error}",
+    "of": "3b8f62297f98"
+  },
+  "server.noAdapter": {
+    "en": "No Wi-Fi adapter found.",
+    "of": "d93750c2632b"
+  },
+  "server.helperNotBuilt": {
+    "en": "The macOS Wi-Fi helper is not built.",
+    "of": "7d010c872413"
+  },
+  "server.helperFailed": {
+    "en": "The macOS Wi-Fi helper failed: {why}",
+    "of": "776a55195584"
+  },
+  "server.helperTimeout": {
+    "en": "timed out after {seconds} s",
+    "of": "742bdcbf7189"
+  },
+  "server.helperNoOutput": {
+    "en": "no output",
+    "of": "4012b3296602"
+  },
+  "server.helperNotJson": {
+    "en": "The Wi-Fi helper printed something that is not JSON: {output}",
+    "of": "e734afe11604"
+  },
+  "server.helperUnexpected": {
+    "en": "The Wi-Fi helper printed an unexpected result.",
+    "of": "a06d759c5e3d"
+  },
+  "server.helperSays": {
+    "en": "Wi-Fi helper: {error}",
+    "of": "6b5b412f27fe"
+  },
+  "server.helperNoInterface": {
+    "en": "The Wi-Fi helper did not report a Wi-Fi interface.",
+    "of": "bfa5e55c8dca"
+  },
+  "server.notJson": {
+    "en": "{file} is not valid JSON ({error})",
+    "of": "fe388af0a69a"
+  },
+  "server.notASurvey": {
+    "en": "{file} does not contain a survey",
+    "of": "a88c4145463b"
+  },
+  "server.surveyExists": {
+    "en": "There is already a survey for \"{name}\"",
+    "of": "38a6427be187"
+  },
+  "server.pickAnother": {
+    "en": "Pick another survey to copy from",
+    "of": "2afc0a634731"
+  },
+  "server.noSurveyFor": {
+    "en": "There is no survey for \"{name}\"",
+    "of": "6b2a913184e4"
+  },
+  "server.importNoImage": {
+    "en": "This file has no floor plan image in it. Add the image as \"{name}\" first, then import the file again.",
+    "of": "842f69b3e1d7"
+  },
+  "server.importDamaged": {
+    "en": "The floor plan image in this file is damaged",
+    "of": "37d0d33484b1"
+  },
+  "server.importNotASurvey": {
+    "en": "This file is not a WiFi Heatmapper survey",
+    "of": "0619cc2fd1c3"
+  },
+  "server.importNewer": {
+    "en": "This file was made by a newer version of the app. Update the app to import it.",
+    "of": "61ab48d691c0"
+  },
+  "server.importBadName": {
+    "en": "The floor plan in this file does not have the name of a PNG, JPEG or WebP image",
+    "of": "4e0fb21012fd"
+  },
+  "server.importBadImage": {
+    "en": "The floor plan in this file is not a PNG, JPEG or WebP image",
+    "of": "5f121b17fe08"
+  },
+  "server.importTooLarge": {
+    "en": "The floor plan image in this file is too large (at most {max} MB)",
+    "of": "f9d5f6bc187e"
+  },
+  "server.namesTaken": {
+    "en": "Every name like \"{name}\" is taken",
+    "of": "c2047fcfda9d"
+  },
+  "server.fileProblem": {
+    "en": "{what}: {reason}. Fix or delete the file.",
+    "of": "b34721c716f9"
+  },
+  "server.problem": {
+    "en": "{what}: {reason}",
+    "of": "dacdf25c3440"
+  },
+  "server.cantCopy": {
+    "en": "Unable to copy settings",
+    "of": "617d2690c1bf"
+  },
+  "server.cantRead": {
+    "en": "Unable to read survey",
+    "of": "eafdafcbb882"
+  },
+  "server.cantSave": {
+    "en": "Unable to save survey",
+    "of": "5d3d489f85f9"
+  },
+  "server.pointNotSaved": {
+    "en": "The point could not be saved",
+    "of": "4ac8b0754271"
+  },
+  "server.cantCompare": {
+    "en": "Unable to change the comparison",
+    "of": "070c7f4905a8"
+  },
+  "server.cantExport": {
+    "en": "Unable to export the survey",
+    "of": "8e495a056f74"
+  },
+  "server.cantChangePoint": {
+    "en": "Unable to change the point",
+    "of": "4de23c0946f5"
+  },
+  "server.cantAddPoint": {
+    "en": "Unable to add the point",
+    "of": "f061ffb4b54e"
+  },
+  "server.cantDeletePoints": {
+    "en": "Unable to delete the points",
+    "of": "cf5fd3b55280"
+  },
+  "server.cantImport": {
+    "en": "Unable to import the survey",
+    "of": "4383dce4ad62"
+  },
+  "server.cantList": {
+    "en": "Unable to list surveys: {error}",
+    "of": "c84c147b1c75"
+  },
+  "server.noSurvey": {
+    "en": "Survey not found",
+    "of": "312b5d51e1cd"
+  },
+  "server.cantDelete": {
+    "en": "Unable to delete survey: {error}",
+    "of": "999d18a6cb25"
+  },
+  "server.folderElsewhere": {
+    "en": "The folder is on the computer the app runs on.",
+    "of": "e5aabe193a9b"
+  },
+  "server.folderFailed": {
+    "en": "The folder could not be opened.",
+    "of": "2fb265f8bac4"
+  },
+  "server.fileTooLarge": {
+    "en": "The file is too large (at most {max} MB)",
+    "of": "5332b6da088f"
+  },
+  "server.noPoint": {
+    "en": "No point \"{id}\"",
+    "of": "2f6dedb2ca45"
+  },
+  "server.noMeasurement": {
+    "en": "No measurement \"{id}\"",
+    "of": "2cb93ebfa2e1"
+  },
+  "server.notNoSignal": {
+    "en": "This spot can't be saved as no signal any more.",
+    "of": "4ba40d8ca8dd"
+  },
+  "server.busy": {
+    "en": "A measurement is already running. Wait for it to finish.",
+    "of": "225c413495c0"
+  },
+  "server.cantListPlans": {
+    "en": "Unable to list floor plans: {error}",
+    "of": "656671cbdd82"
+  },
+  "server.noFile": {
+    "en": "No file uploaded",
+    "of": "4449a16b3b19"
+  },
+  "server.onlyImages": {
+    "en": "Only PNG, JPEG or WebP images can be used as floor plans.",
+    "of": "35ecca609788"
+  },
+  "server.planExists": {
+    "en": "A floor plan named \"{name}\" already exists.",
+    "of": "caed1867aa0c"
+  },
+  "language.title": {
+    "en": "Language",
+    "of": "e52972a53915"
+  },
+  "language.hint": {
+    "en": "The page reloads when you choose another. For this browser only, not saved in your surveys.",
+    "of": "629c9f62f514"
+  },
+  "language.label": {
+    "en": "Language of the app",
+    "of": "e693499e616e"
+  },
+  "language.system": {
+    "en": "Same as the system",
+    "of": "20b00ba63d31"
+  },
+  "language.failed": {
+    "en": "Could not change the language",
+    "of": "f6cc84a282e8"
+  },
+  "desktop.menu.edit": {
+    "en": "Edit",
+    "of": "bcedf2dfebae"
+  },
+  "desktop.menu.view": {
+    "en": "View",
+    "of": "2145d3b56341"
+  },
+  "desktop.menu.window": {
+    "en": "Window",
+    "of": "b6dbb0af3032"
+  },
+  "desktop.menu.undo": {
+    "en": "Undo",
+    "of": "a1f064fd05a4"
+  },
+  "desktop.menu.redo": {
+    "en": "Redo",
+    "of": "9b4e12a47c0d"
+  },
+  "desktop.menu.cut": {
+    "en": "Cut",
+    "of": "a95f84fd1995"
+  },
+  "desktop.menu.copy": {
+    "en": "Copy",
+    "of": "acf29fb91c20"
+  },
+  "desktop.menu.paste": {
+    "en": "Paste",
+    "of": "e068dbb36090"
+  },
+  "desktop.menu.selectAll": {
+    "en": "Select All",
+    "of": "e7dbae80bd76"
+  },
+  "desktop.menu.fullScreen": {
+    "en": "Toggle Full Screen",
+    "of": "4a5185e60ea6"
+  },
+  "desktop.menu.minimize": {
+    "en": "Minimize",
+    "of": "b78a97941a27"
+  },
+  "desktop.menu.zoom": {
+    "en": "Zoom",
+    "of": "ff2925c3c091"
+  },
+  "desktop.menu.closeWindow": {
+    "en": "Close Window",
+    "of": "861906feccd6"
+  },
+  "desktop.menu.services": {
+    "en": "Services",
+    "of": "7edca80dc69e"
+  },
+  "desktop.menu.hideOthers": {
+    "en": "Hide Others",
+    "of": "8b3a589ed7a0"
+  },
+  "desktop.menu.showAll": {
+    "en": "Show All",
+    "of": "4a48344e592b"
+  },
+  "desktop.menu.about": {
+    "en": "About {app}",
+    "of": "00379ebd4fd1"
+  },
+  "desktop.menu.hide": {
+    "en": "Hide {app}",
+    "of": "177ad990228f"
+  },
+  "desktop.menu.quit": {
+    "en": "Quit {app}",
+    "of": "1a523f813202"
+  },
+  "desktop.starting": {
+    "en": "Starting WiFi Heatmapper…",
+    "of": "a00a3b6a5287"
+  },
+  "desktop.tryAgain": {
+    "en": "Try again",
+    "of": "c1e6594c490a"
+  },
+  "desktop.showLog": {
+    "en": "Show log file",
+    "of": "27c2f5fea3aa"
+  },
+  "desktop.slow": {
+    "en": "This is taking longer than usual",
+    "of": "13604466553b"
+  },
+  "desktop.slowBody": {
+    "en": "The app's server is running but has not answered yet. This page opens the app as soon as it does.",
+    "of": "c6cec440a53c"
+  },
+  "desktop.failed": {
+    "en": "The app's server could not be started",
+    "of": "49b7aad3f273"
+  },
+  "desktop.failedBody": {
+    "en": "The app may be damaged. Reinstalling it usually fixes this.",
+    "of": "a769274e6948"
+  },
+  "desktop.stopped": {
+    "en": "The app's server stopped",
+    "of": "87b0040064bd"
+  },
+  "desktop.wasStopped": {
+    "en": "It was stopped. The full log is in {log}.",
+    "of": "bf72c0777689"
+  },
+  "desktop.wasStoppedOutput": {
+    "en": "It was stopped. Its last output is below. The full log is in {log}.",
+    "of": "ac51c24b9e4a"
+  },
+  "desktop.exited": {
+    "en": "It exited with code {code}. The full log is in {log}.",
+    "of": "ce5e849abc48"
+  },
+  "desktop.exitedOutput": {
+    "en": "It exited with code {code}. Its last output is below. The full log is in {log}.",
+    "of": "1178698bb2bf"
+  },
+  "desktop.logFolder": {
+    "en": "the app's log folder",
+    "of": "ba63c1d5f829"
+  },
+  "toast.one": {
+    "en": "Notification",
+    "of": "646bb04d1f6c"
+  },
+  "toast.region": {
+    "en": "Notifications ({hotkey})",
+    "of": "c58e46f8ce1c"
+  },
+  "toast.report": {
+    "en": "Report this problem",
+    "of": "550ae73bd27c"
+  },
+  "server.speeds": {
+    "en": "{down} / {up} Mbps",
+    "of": "3fde3d96a25f"
+  },
+  "server.starting": {
+    "en": "Starting",
+    "of": "8ad698ae2fe1"
+  }
+}

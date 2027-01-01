@@ -64,8 +64,8 @@ Settings has three parts: **Measurement**, **This survey**, and an
 **Advanced** group (access point names, language, usage counts). The heat map
 colours are on the [Heat maps](#heat-maps) tab.
 
-* **Language** – the app is in English and French. It follows your system or
-  browser; pick one here to change that. The choice is for this browser only.
+* **Language** – the app is in English, French and Simplified Chinese. It
+  follows your system or browser; pick one here to change that. The choice is for this browser only.
   Error details from your system or iperf3, exported files and problem
   reports stay in English.
   ![The language picker in Settings](../images/settings-language.png)

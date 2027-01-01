@@ -72,7 +72,9 @@ function describe(
   ].filter(Boolean);
   const before = format(median(pairs.map((p) => p.before)));
   const after = format(median(pairs.map((p) => p.after)));
-  return [t(key, { changes: parts.join(", "), before, after })];
+  return [
+    t(key, { changes: parts.join(t("common.partSeparator")), before, after }),
+  ];
 }
 
 /** Compare the points in use; null if no reading was kept. */

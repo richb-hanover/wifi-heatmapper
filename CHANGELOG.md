@@ -6,7 +6,7 @@ _This section follows the precepts of [Keep a Changelog](https://keepachangelog.
 
 ### Added
 
-* **The app speaks French.** It follows your system's or browser's language;
+* **The app speaks French and Simplified Chinese.** It follows your system's or browser's language;
   **Settings > Language** changes it. The desktop app's menu and start page
   follow the system.
 * The app can be translated into other languages, and translations are easy to

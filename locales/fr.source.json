@@ -115,6 +115,14 @@
     "en": "Loading",
     "of": "06a9030e1a81"
   },
+  "common.nameSeparator": {
+    "en": ", ",
+    "of": "f240463dada0"
+  },
+  "common.partSeparator": {
+    "en": ", ",
+    "of": "f240463dada0"
+  },
   "comparison.title": {
     "en": "Before and after",
     "of": "5e6ea6f0831b"

@@ -12,14 +12,14 @@ English changes.
 
 ## Current state
 
-As of 30 December 2026 (version 1.3.0, branch `make-i18n`):
+As of 31 December 2026 (version 1.3.1, branch `make-i18n`):
 
-| Language             | State                                                    |
-| -------------------- | -------------------------------------------------------- |
-| English              | The original: 668 messages, 24 of them with plural forms |
-| French               | Complete, but not yet reviewed by a native speaker       |
-| Brazilian Portuguese | Draft glossary, waiting for review; no translation yet   |
-| Simplified Chinese   | Draft glossary, waiting for review; no translation yet   |
+| Language             | State                                                               |
+| -------------------- | ------------------------------------------------------------------- |
+| English              | The original: 670 messages, 24 of them with plural forms            |
+| French               | Complete, but not yet reviewed by a native speaker                  |
+| Brazilian Portuguese | Draft glossary, waiting for review; no translation yet              |
+| Simplified Chinese   | Complete; terms reviewed by a native speaker, the full text not yet |
 
 For today's numbers, run `npm run i18n:status`.
 

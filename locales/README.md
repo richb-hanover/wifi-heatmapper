@@ -3,14 +3,15 @@
 These files hold the text the app shows. You don't need to be a programmer to
 improve one.
 
-| File             | What it is                                                                    |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `en.json`        | The English text. Every other language is translated from it.                 |
-| `en.notes.json`  | Explanations of messages that are unclear on their own.                       |
-| `en.ignore.json` | For developers: text in the code that is not to be translated.                |
-| `fr.json`        | French.                                                                       |
-| `fr.source.json` | Made by a script: which English each text was translated from. Don't edit it. |
-| `glossary-fr.md` | The French words chosen for the app's main terms, and the tone.               |
+| File                           | What it is                                                                    |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `en.json`                      | The English text. Every other language is translated from it.                 |
+| `en.notes.json`                | Explanations of messages that are unclear on their own.                       |
+| `en.ignore.json`               | For developers: text in the code that is not to be translated.                |
+| `fr.json`                      | French.                                                                       |
+| `fr.source.json`               | Made by a script: which English each text was translated from. Don't edit it. |
+| `glossary-fr.md`               | The French words chosen for the app's main terms, and the tone.               |
+| `zh-CN.*`, `glossary-zh-CN.md` | The same for Simplified Chinese.                                              |
 
 (The files in `data/localization/` are something else: they help the app read
 the output of a Windows command.)

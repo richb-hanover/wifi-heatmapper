@@ -28,6 +28,8 @@
   "surveyBar.noPoints": "none yet",
   "surveyBar.enabled": "{enabled} of {total} enabled",
   "common.loading": "Loading",
+  "common.nameSeparator": ", ",
+  "common.partSeparator": ", ",
   "comparison.title": "Before and after",
   "comparison.intro": "About to move a router or add one? Keep these readings, then measure the points again to see what changed.",
   "comparison.keep": "Keep as before",

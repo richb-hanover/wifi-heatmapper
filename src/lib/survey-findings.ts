@@ -87,7 +87,10 @@ export function pointNames(
   points: SurveyPoint[],
   t: Translate = english,
 ): string {
-  const names = points.slice(0, MAX_NAMES).map(pointName).join(", ");
+  const names = points
+    .slice(0, MAX_NAMES)
+    .map(pointName)
+    .join(t("common.nameSeparator"));
   const count = points.length - MAX_NAMES;
   return count > 0 ? t("finding.moreNames", { names, count }) : names;
 }

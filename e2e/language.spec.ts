@@ -38,3 +38,12 @@ test.describe("with a French browser", () => {
     );
   });
 });
+
+test.describe("with a Chinese browser", () => {
+  test.use({ locale: "zh-CN" });
+  test("the app starts in Simplified Chinese", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.getByTestId("tab-points")).toContainText("测量点");
+  });
+});

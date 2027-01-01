@@ -13,6 +13,7 @@ use serde::Serialize;
 const CATALOGS: &[(&str, &str)] = &[
     ("en", include_str!("../../../locales/en.json")),
     ("fr", include_str!("../../../locales/fr.json")),
+    ("zh-CN", include_str!("../../../locales/zh-CN.json")),
 ];
 
 const PREFIX: &str = "desktop.";
@@ -104,6 +105,14 @@ mod tests {
         let text = Text::for_locales(&["fr-CA".to_string()]);
         assert_eq!(text.locale, "fr");
         assert_eq!(text.get("menu.quit"), "Quitter {app}");
+    }
+
+    #[test]
+    fn simplified_chinese_systems_get_chinese() {
+        let text = Text::for_locales(&["zh-Hans-CN".to_string()]);
+        assert_eq!(text.locale, "zh-CN");
+        assert_eq!(text.get("menu.quit"), "退出 {app}");
+        assert_eq!(Text::for_locales(&["zh-Hant-TW".to_string()]).locale, "en");
     }
 
     #[test]

@@ -28,6 +28,8 @@
   "surveyBar.noPoints": "aucun",
   "surveyBar.enabled": "{enabled} utilisés sur {total}",
   "common.loading": "Chargement",
+  "common.nameSeparator": ", ",
+  "common.partSeparator": ", ",
   "comparison.title": "Avant et après",
   "comparison.intro": "Vous allez déplacer un routeur ou en ajouter un ? Conservez ces mesures, puis mesurez à nouveau les points pour voir ce qui a changé.",
   "comparison.keep": "Conserver comme « avant »",

@@ -40,7 +40,7 @@ function describeBssid(
     t("ap.points", { count: points }),
   ]
     .filter(Boolean)
-    .join(", ");
+    .join(t("common.partSeparator"));
 }
 
 export default function EditableApMapping({
