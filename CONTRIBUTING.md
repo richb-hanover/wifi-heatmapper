@@ -157,6 +157,10 @@ longer, each message in [brackets]. Text without brackets isn't in `en.json`;
 text that is cut off won't fit other languages either. It is made from
 `en.json` at start (`src/lib/i18n/pseudo.ts`) and is not in production builds.
 
+`npm run i18n:find` searches the source code for text that isn't in `en.json`.
+Text that is right as it is, such as a name, goes in `locales/en.ignore.json`
+with the reason. It can miss text in server code; `-- --all` searches wider.
+
 `npm run check:i18n` (part of `npm run check`) fails on changed placeholders or
 markup, missing plural forms, keys English doesn't have, keys the code uses
 that don't exist, and messages nothing uses.

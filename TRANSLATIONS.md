@@ -31,6 +31,7 @@ Everything is in `locales/`:
 | -------------------- | ---------------------------------------------------------------------------------------------- |
 | `en.json`            | All the English text. The only file a developer has to change.                                 |
 | `en.notes.json`      | Explanations for translators, for messages that are unclear on their own.                      |
+| `en.ignore.json`     | Text in the code that is right as it is, such as names, with the reason.                       |
 | `<code>.json`        | One language, such as `fr.json`. Same keys as `en.json`, translated text.                      |
 | `<code>.source.json` | Written by a script: the English each translation was made from. Commit it, but never edit it. |
 | `glossary-<code>.md` | The words chosen for the app's main terms, and the tone.                                       |
@@ -54,6 +55,7 @@ Everything is in `locales/`:
 | `npm run i18n:record -- fr`            | After translating: records that new and edited French texts fit today's English.                    |
 | `npm run i18n:record -- fr tab.points` | Records that this translation still fits, though the English changed. Use `all` for every language. |
 | `npm run check:i18n`                   | Finds mistakes: unknown or unused keys, broken `{placeholders}` and tags, missing plural forms.     |
+| `npm run i18n:find`                    | Lists text in the source code that is not in `en.json`.                                             |
 | `npm run dev:pseudo`                   | Runs the app in a made-up language, to find text that is not in `en.json`.                          |
 
 `check:i18n` is part of `npm run verify` and runs on every pull request. It
@@ -102,18 +104,45 @@ Before the pull request, move each text into `en.json`:
 4. **Add a note to `locales/en.notes.json`**, under the same key, if the text is
    unclear on its own. Is "Download" a button or a speed?
 
-5. **Look for text you missed** with `npm run dev:pseudo`. Text from `en.json`
-   appears accented and in `[brackets]`. English without brackets is still in
-   the code.
+5. **Look for text you missed** with `npm run i18n:find` (see below).
 
 6. **Run `npm run verify`.**
 
 Don't add anything to the other languages' files. `i18n:status` lists the new
 message as missing in each of them.
 
-**Step 5 is the only way to find forgotten text.** `check:i18n` finds a key that
-doesn't exist, but it can't tell that a quoted text in the code should have been
-a key. Reviewers should look for this too.
+### Finding text that is not in `en.json`
+
+You don't have to remember every text yourself. `npm run i18n:find` reads the
+source code and lists them:
+
+```text
+src/components/ShareButton.tsx:14: "Copy link"
+src/components/ShareButton.tsx:20: "Cancel" (en.json has it: "common.cancel")
+```
+
+For each one, either:
+
+- **move it to `en.json`**, as above. If `en.json` has the same text already,
+  the list names its key. Use that key only if the meaning is the same too; or
+- **leave it in the code** if it should not be translated, such as a name. Then
+  add it to `locales/en.ignore.json`, under its file, with the reason.
+
+To search only some files, name them: `npm run i18n:find -- src/components/New.tsx`.
+
+The command looks at where a text is used, so it skips logs, class names and
+the like. It can still miss some:
+
+- **Server and shared code** (most of `src/lib`): it finds error answers there,
+  but not a text that is returned by a function first.
+  `npm run i18n:find -- --all` lists those too, among many that are fine.
+- **The desktop app's** menu and start page (`desktop/`) are not searched.
+
+`npm run dev:pseudo` is a good second look: in the running app, text from
+`en.json` appears accented and in `[brackets]`, so plain English stands out.
+
+`i18n:find` is not part of `npm run verify`. Run it yourself before a pull
+request that adds text.
 
 ## For developers: changing existing text
 

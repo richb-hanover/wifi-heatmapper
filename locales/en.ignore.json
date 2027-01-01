@@ -1,0 +1,48 @@
+{
+  "*": {
+    "WiFi Heatmapper": "Name of the app"
+  },
+  "src/app/api/macos-helper/route.ts": {
+    "Expected { \"action\": \"authorize\" }": "API error for developers; the app's pages never cause it",
+    "Mock mode does not use the Wi-Fi helper.": "Only in mock mode"
+  },
+  "src/app/api/media/[name]/route.ts": {
+    "Invalid file name": "API error for developers; the app's pages never cause it",
+    "Not found": "API error for developers; the app's pages never cause it"
+  },
+  "src/app/api/settings/route.ts": {
+    "Missing 'name' query parameter": "API error for developers; the app's pages never cause it"
+  },
+  "src/app/api/start-task/route.ts": {
+    "Invalid action \"${}\"": "API error for developers; the app's pages never cause it"
+  },
+  "src/components/Floorplan.tsx": {
+    "Demo Network": "Made-up network name in the sample data"
+  },
+  "src/components/GlobalSettings.tsx": {
+    "Demo flat.png": "File name of the bundled floor plan"
+  },
+  "src/components/MeasurementPanel.tsx": {
+    "Saved without speed: ${}": "Goes in the problem report, which is in English"
+  },
+  "src/components/UsageCountsSettings.tsx": {
+    "POST ${}": "Shows the request exactly as it is sent"
+  },
+  "src/components/layout/AboutDialog.tsx": {
+    "Node": "Name",
+    "Docker": "Name"
+  },
+  "src/components/layout/AppShell.tsx": {
+    "GitHub": "Name"
+  },
+  "src/lib/api-helpers.ts": {
+    "The body is not JSON": "API error for developers; the app's pages never cause it",
+    "Invalid request: ${}": "API error for developers; the app's pages never cause it"
+  },
+  "src/lib/schema.ts": {
+    "\"${}\" is used twice": "Detail of an API error for developers",
+    "needs at least one stop": "Detail of an API error for developers",
+    "a stop is a number from 0 to 1 and a colour": "Detail of an API error for developers",
+    "is not a heat map": "Detail of an API error for developers"
+  }
+}
