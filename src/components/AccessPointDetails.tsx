@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ACCESS_POINT_ICON_NAMES,
-  ACCESS_POINT_ICONS,
   ACCESS_POINT_NAME_MAX,
   ACCESS_POINT_NOTE_MAX,
   accessPointName,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/access-points";
 import type { AccessPoint } from "@/lib/types";
 import { cn, formatMacAddress } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 const ICONS: Record<AccessPointIcon, React.ElementType> = {
   router: Router,
@@ -49,6 +49,7 @@ export default function AccessPointDetails({
   onDelete,
   onClose,
 }: AccessPointDetailsProps) {
+  const t = useT();
   const [name, setName] = useState(ap.name);
   const [note, setNote] = useState(ap.note ?? "");
   const own = accessPointName(ap);
@@ -77,8 +78,8 @@ export default function AccessPointDetails({
         <Input
           value={name}
           maxLength={ACCESS_POINT_NAME_MAX}
-          placeholder="Access point"
-          aria-label="Access point name"
+          placeholder={t("point.ap")}
+          aria-label={t("ap.name")}
           onChange={(e) => setName(e.target.value)}
           onBlur={saveName}
           onKeyDown={(e) => {
@@ -93,7 +94,7 @@ export default function AccessPointDetails({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("common.close")}
           className="rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
         >
           <X className="h-4 w-4" />
@@ -106,13 +107,13 @@ export default function AccessPointDetails({
             htmlFor={`ap-note-${ap.id}`}
             className="text-xs text-muted-foreground"
           >
-            Note
+            {t("ap.note")}
           </label>
           <Textarea
             id={`ap-note-${ap.id}`}
             value={note}
             maxLength={ACCESS_POINT_NOTE_MAX}
-            placeholder="Model, height, which way the antennas point"
+            placeholder={t("ap.notePlaceholder")}
             onChange={(e) => setNote(e.target.value)}
             onBlur={saveNote}
             className="min-h-14 text-xs"
@@ -121,10 +122,10 @@ export default function AccessPointDetails({
         </div>
 
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">Icon</span>
+          <span className="text-xs text-muted-foreground">{t("ap.icon")}</span>
           <div
             role="radiogroup"
-            aria-label="Icon"
+            aria-label={t("ap.icon")}
             className="flex gap-0.5 rounded-md border p-0.5"
           >
             {ACCESS_POINT_ICON_NAMES.map((key) => {
@@ -136,8 +137,8 @@ export default function AccessPointDetails({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  aria-label={ACCESS_POINT_ICONS[key].label}
-                  title={ACCESS_POINT_ICONS[key].label}
+                  aria-label={t(`ap.icon.${key}`)}
+                  title={t(`ap.icon.${key}`)}
                   onClick={() =>
                     onChange({ icon: key === "router" ? undefined : key })
                   }
@@ -158,9 +159,7 @@ export default function AccessPointDetails({
       </div>
 
       <div className="flex items-center justify-between gap-2 border-t bg-muted/40 px-3 py-2">
-        <span className="text-xs text-muted-foreground">
-          Drag the marker to move it.
-        </span>
+        <span className="text-xs text-muted-foreground">{t("ap.drag")}</span>
         <Button
           variant="ghost"
           size="sm"
@@ -169,7 +168,7 @@ export default function AccessPointDetails({
           data-testid="access-point-delete"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          Remove
+          {t("ap.remove")}
         </Button>
       </div>
     </div>
@@ -190,17 +189,15 @@ function BssidList({
   own: string;
   onLink: (bssid: string, linked: boolean) => void;
 }) {
+  const t = useT();
   const linked = measured.filter((m) => m.mine).length;
   return (
     <div className="space-y-1.5" data-testid="access-point-bssids">
       <div className="text-xs text-muted-foreground">
-        Measured from this access point
+        {t("ap.measuredFrom")}
       </div>
       {measured.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          Measure a few spots first. The access points they connect to are
-          listed here, nearest first.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("ap.noneMeasured")}</p>
       ) : (
         <>
           <ul className="max-h-44 space-y-0.5 overflow-y-auto">
@@ -210,8 +207,8 @@ function BssidList({
                 m.bands.length ? `${m.bands.join(" / ")} GHz` : null,
                 m.ssid || null,
                 m.points || !m.heard
-                  ? `${m.points} point${m.points === 1 ? "" : "s"}`
-                  : `in range at ${m.heard} point${m.heard === 1 ? "" : "s"}`,
+                  ? t("ap.points", { count: m.points })
+                  : t("ap.heardAt", { count: m.heard }),
               ].filter(Boolean);
               return (
                 <li key={m.bssid}>
@@ -233,7 +230,7 @@ function BssidList({
                       </span>
                       <span className="block break-words text-xs text-muted-foreground">
                         {details.join(" · ")}
-                        {m.name && ` · named "${m.name}"`}
+                        {m.name && ` · ${t("ap.named", { name: m.name })}`}
                       </span>
                     </span>
                   </label>
@@ -243,8 +240,7 @@ function BssidList({
           </ul>
           {linked === 0 && (
             <p className="text-xs text-muted-foreground">
-              Tick the ones it broadcasts (often one per band). Their points
-              then show &ldquo;{own}&rdquo; instead of a MAC address.
+              {t("ap.tick", { name: own })}
             </p>
           )}
         </>

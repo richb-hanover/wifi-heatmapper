@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/client";
 
 const STORAGE_KEY = "wifi-heatmapper-theme";
 
@@ -37,6 +38,7 @@ const isDark = () => document.documentElement.classList.contains("dark");
 const unknownOnServer = () => null;
 
 export function ThemeToggle() {
+  const t = useT();
   const dark = useSyncExternalStore(subscribeToTheme, isDark, unknownOnServer);
 
   const toggle = () => {
@@ -50,8 +52,8 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      title={dark ? "Light theme" : "Dark theme"}
+      aria-label={t(dark ? "theme.switchToLight" : "theme.switchToDark")}
+      title={t(dark ? "theme.light" : "theme.dark")}
       data-testid="theme-toggle"
     >
       {dark === null ? (

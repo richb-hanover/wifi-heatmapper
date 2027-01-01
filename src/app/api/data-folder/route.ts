@@ -4,6 +4,7 @@
  * path: it only ever opens the app's own folder. 403 for a browser on
  * another computer, where the window would open unseen, and in Docker.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import { getAppStatus } from "@/lib/app-info";
 import { jsonError } from "@/lib/api-helpers";
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   const { docker, mockMode, dataDir } = await getAppStatus();
   const { hostname } = new URL(`http://${request.headers.get("host")}`);
   if (!canOpenDataFolder(hostname, docker)) {
-    return jsonError(403, "The folder is on the computer the app runs on.");
+    return jsonError(403, say("server.folderElsewhere"));
   }
   if (mockMode) return NextResponse.json({ opened: dataDir });
   try {
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
     // Explorer exits with 1 even when it has opened the folder
     if (process.platform !== "win32") {
       logger.error(`Could not open ${dataDir}: ${err}`);
-      return jsonError(500, "The folder could not be opened.");
+      return jsonError(500, say("server.folderFailed"));
     }
   }
   return NextResponse.json({ opened: dataDir });

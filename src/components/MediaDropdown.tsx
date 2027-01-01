@@ -21,16 +21,14 @@ import {
 } from "@/lib/floorplan-files";
 import type { OpenPdf } from "@/lib/pdf-floorplan";
 import { cn } from "@/lib/utils";
+import { pageT, useT } from "@/lib/i18n/client";
 
 async function listFloorplans(): Promise<string[]> {
   const res = await fetch("/api/media");
-  if (!res.ok) throw new Error("Could not list floor plans");
+  if (!res.ok) throw new Error(pageT()("floorplans.listFailed"));
   const data = await res.json();
   return data.files as string[];
 }
-
-const WHAT_WORKS =
-  "Use a PNG, JPEG or WebP image, a PDF, or a survey exported from this app.";
 
 /**
  * Pick or add a floor plan: a menu of the saved images and an Upload
@@ -48,6 +46,7 @@ export default function FloorplanPicker({
   value: string; // current floor plan file name
   onChange: (name: string) => void;
 }) {
+  const t = useT();
   const [files, setFiles] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -99,11 +98,11 @@ export default function FloorplanPicker({
 
   const finishUpload = (result: { name: string } | { error: string }) =>
     "error" in result
-      ? fail("Upload failed", result.error)
+      ? fail(t("floorplans.uploadFailed"), result.error)
       : finish(
           result.name,
-          "Floor plan added",
-          `${result.name} is now the current floor plan.`,
+          t("floorplans.added"),
+          t("floorplans.addedBody", { name: result.name }),
         );
 
   const addPdfPage = async (doc: OpenPdf, fileName: string, page: number) => {
@@ -116,7 +115,8 @@ export default function FloorplanPicker({
   const addFile = async (file: File, pasted = false) => {
     if (busy.current) return;
     const kind = kindOfFile(file);
-    if (!kind) return fail("This file can't be a floor plan", WHAT_WORKS);
+    if (!kind)
+      return fail(t("floorplans.notAFloorplan"), t("floorplans.whatWorks"));
     start();
     if (kind === "image") {
       const name = pasted ? pastedImageName(file, new Date()) : file.name;
@@ -127,20 +127,20 @@ export default function FloorplanPicker({
     }
     if (kind === "pdf") {
       const doc = await tryOpenPdf(file);
-      if ("error" in doc) return fail("Could not use this PDF", doc.error);
+      if ("error" in doc) return fail(t("floorplans.pdfFailed"), doc.error);
       if (doc.pageCount === 1) return addPdfPage(doc, file.name, 1);
       stop();
       return setPdf({ doc, name: file.name });
     }
     const result = await importSurveyFile(file);
     if ("error" in result) {
-      return fail("Could not import the survey", result.error);
+      return fail(t("floorplans.importFailed"), result.error);
     }
     const { name, points } = result;
     return finish(
       name,
-      "Survey imported",
-      `${name}, with ${points} survey point${points === 1 ? "" : "s"}.`,
+      t("floorplans.imported"),
+      t("floorplans.importedBody", { name, count: points }),
     );
   };
 
@@ -153,7 +153,7 @@ export default function FloorplanPicker({
   const { dropping } = useFilePasteDrop((dropped, how) => {
     if (busy.current) return;
     if (dropped.length > 1) {
-      fail("Add one file at a time", WHAT_WORKS);
+      fail(t("floorplans.oneAtATime"), t("floorplans.whatWorks"));
     } else {
       void addFile(dropped[0], how === "paste");
     }
@@ -175,10 +175,14 @@ export default function FloorplanPicker({
           <button
             type="button"
             data-testid="floorplan-picker"
-            aria-label={`Floor plan: ${value || "none"}. Choose another`}
+            aria-label={
+              value
+                ? t("floorplans.current", { name: value })
+                : t("floorplans.none")
+            }
             className="field inline-flex h-9 w-auto max-w-[min(22rem,70vw)] items-center justify-between gap-2 text-left"
           >
-            <span className="truncate">{value || "Choose a floor plan"}</span>
+            <span className="truncate">{value || t("floorplans.choose")}</span>
             <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         </DropdownMenu.Trigger>
@@ -192,7 +196,7 @@ export default function FloorplanPicker({
             <div className="p-1 pb-2">
               <input
                 type="text"
-                placeholder="Filter"
+                placeholder={t("common.filter")}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="field h-8"
@@ -204,7 +208,7 @@ export default function FloorplanPicker({
           <div className="max-h-[50vh] overflow-y-auto">
             {filteredFiles.length === 0 && (
               <div className="px-2 py-3 text-sm text-muted-foreground">
-                No floor plans match.
+                {t("floorplans.noMatch")}
               </div>
             )}
             {filteredFiles.map((item) => (
@@ -235,7 +239,7 @@ export default function FloorplanPicker({
             className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden data-highlighted:bg-accent"
           >
             <ImagePlus className="h-4 w-4 shrink-0 text-muted-foreground" />
-            Upload an image or PDF
+            {t("floorplans.uploadMenu")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             onSelect={() => importInputRef.current?.click()}
@@ -243,10 +247,10 @@ export default function FloorplanPicker({
             className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden data-highlighted:bg-accent"
           >
             <FileUp className="h-4 w-4 shrink-0 text-muted-foreground" />
-            Import an exported survey
+            {t("floorplans.import")}
           </DropdownMenu.Item>
           <p className="px-2 py-1.5 text-xs text-muted-foreground">
-            You can also paste or drop a file anywhere on the page.
+            {t("floorplans.pasteHint")}
           </p>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
@@ -258,10 +262,10 @@ export default function FloorplanPicker({
         onClick={() => fileInputRef.current?.click()}
         disabled={uploading}
         data-testid="floorplan-upload"
-        title="Upload a PNG, JPEG or WebP image or a PDF of your floor plan. A photo of a sketch works fine. You can also paste it or drop it on the page."
+        title={t("floorplans.uploadHint")}
       >
         <ImagePlus className="h-4 w-4" />
-        {uploading ? "Uploading" : "Upload your floor plan"}
+        {uploading ? t("floorplans.uploading") : t("floorplans.upload")}
       </Button>
 
       <input
@@ -297,7 +301,7 @@ export default function FloorplanPicker({
           data-testid="drop-highlight"
         >
           <p className="rounded-md border bg-popover px-4 py-2 font-medium text-popover-foreground shadow-float">
-            Drop an image or PDF to add it as a floor plan
+            {t("floorplans.drop")}
           </p>
         </div>
       )}
@@ -316,15 +320,16 @@ export function DeleteFloorplanButton({
   pointCount: number;
   onDelete: (name: string) => Promise<void>;
 }) {
+  const t = useT();
   return (
     <AlertDialogModal
-      title={`Delete "${value}"?`}
+      title={t("floorplans.deleteTitle", { name: value })}
       description={
         pointCount > 0
-          ? `This removes the image and its ${pointCount} survey point${pointCount === 1 ? "" : "s"}. This cannot be undone.`
-          : "This removes the image and its (empty) survey file."
+          ? t("floorplans.deleteBody", { count: pointCount })
+          : t("floorplans.deleteEmpty")
       }
-      confirmLabel="Delete floor plan"
+      confirmLabel={t("floorplans.delete")}
       destructive
       onConfirm={() => onDelete(value)}
       onCancel={() => {}}
@@ -338,7 +343,7 @@ export function DeleteFloorplanButton({
         data-testid="floorplan-delete"
       >
         <Trash2 className="h-4 w-4" />
-        Delete this floor plan
+        {t("floorplans.deleteThis")}
       </Button>
     </AlertDialogModal>
   );

@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { MessageRefs } from "@/lib/i18n/say";
 import type {
   MeasurementEvent,
   MeasurementFields,
@@ -23,6 +24,7 @@ import type {
   PartialHeatmapSettings,
 } from "@/lib/types";
 import { onMeasurementEvent } from "@/lib/measurement-events";
+import { pageT, serverError } from "@/lib/i18n/client";
 
 export type MeasurementPhase =
   "idle" | "connecting" | "running" | "done" | "cancelled" | "error";
@@ -43,6 +45,7 @@ export interface MeasurementView {
   warning: string;
   message: string; // why it failed or was cancelled
   notConnected: boolean; // failed: Wi-Fi is not connected here
+  refs?: MessageRefs; // the server's texts above, to translate them
 }
 
 const POLL_INTERVAL_MS = 1500;
@@ -103,7 +106,11 @@ async function requestStart(
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || typeof body?.jobId !== "string") {
-      return { error: body?.error ?? `The server answered ${res.status}.` };
+      return {
+        error:
+          serverError(body) ??
+          pageT()("error.serverAnswered", { status: res.status }),
+      };
     }
     return { jobId: body.jobId };
   } catch (err) {
@@ -123,7 +130,11 @@ async function requestNoSignal(
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok || !body?.job) {
-      return { error: body?.error ?? `The server answered ${res.status}.` };
+      return {
+        error:
+          serverError(body) ??
+          pageT()("error.serverAnswered", { status: res.status }),
+      };
     }
     return { job: body.job };
   } catch (err) {
@@ -166,6 +177,7 @@ export function useMeasurement(
       header: event.header || current.header,
       fields: event.fields ?? current.fields,
       warning: event.warning ?? "",
+      refs: { ...current.refs, ...event.refs },
     };
     if (event.type === "done") {
       next.phase =
@@ -270,8 +282,8 @@ export function useMeasurement(
           ...current,
           phase: "error",
           message: gone
-            ? "The server no longer knows this measurement. Was it restarted?"
-            : "Lost contact with the server. Is it still running?",
+            ? pageT()("measure.gone")
+            : pageT()("measure.lostContact"),
         };
         viewRef.current = next;
         setView(next);
@@ -299,7 +311,7 @@ export function useMeasurement(
       ...IDLE,
       job,
       phase: "connecting",
-      header: "Starting",
+      header: pageT()("measure.starting"),
     };
     viewRef.current = starting;
     setView(starting);
@@ -339,8 +351,8 @@ export function useMeasurement(
     const next: MeasurementView = {
       ...current,
       phase: "cancelled",
-      header: "Cancelled",
-      message: "Measurement cancelled",
+      header: pageT()("measure.cancelled"),
+      message: pageT()("measure.wasCancelled"),
     };
     viewRef.current = next;
     setView(next);

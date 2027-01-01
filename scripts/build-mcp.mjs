@@ -26,6 +26,8 @@ await build({
   target: "node20",
   format: "esm",
   tsconfig: join(repoRoot, "tsconfig.json"),
+  // the made-up test language (src/lib/i18n/pseudo.ts) stays out
+  define: { "process.env.NEXT_PUBLIC_PSEUDO_LOCALE": '"0"' },
   // Some dependencies are CommonJS and call require() for Node built-ins.
   banner: {
     js: [

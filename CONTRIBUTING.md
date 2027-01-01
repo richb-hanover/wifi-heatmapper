@@ -27,6 +27,7 @@ Node 22.12 or newer is required (CI, the Docker image and the desktop app use No
 | -------------------- | --------------------------------------------------------- |
 | `npm run dev`        | Real measurements on this machine                         |
 | `npm run dev:mock`   | Synthetic measurements, works everywhere                  |
+| `npm run dev:pseudo` | Mock mode in a made-up language, to test translatability   |
 | `npm run verify`     | Lint, type check and unit tests (what CI runs first)      |
 | `npm run e2e`        | Playwright end-to-end tests against a mock-mode server    |
 | `npm run e2e:ui`     | The same tests with Playwright's UI for debugging         |
@@ -99,6 +100,7 @@ src/instrumentation.ts  runs once when the server starts (seeds floor plans, mig
 __tests__/              Vitest unit tests + fixtures of real command output
 e2e/                    Playwright tests
 assets/floorplans/      floor plans bundled with the app
+locales/                the app's text: en.json, and notes for translators
 data/localization/      label tables for localized `netsh` output (Windows)
 docs/guide/             the user guide, also published on the website
 docs/dev/               architecture, desktop app, to-do
@@ -125,6 +127,68 @@ Platform code implements the `WifiActions` interface in `types.ts`. Parsers
 for command output are pure functions with fixtures under `__tests__/data`;
 when you add support for a new OS version or language, add a fixture and a
 test rather than a mock.
+
+## Text and translations
+
+Everything the app shows comes from `locales/en.json`. `src/lib/i18n/` is a
+small `t()` without a library: named `{placeholders}`, plural forms picked by
+`count` (`{ "one": ..., "other": ... }`), and English for any message another
+language lacks. An unknown key is a type error.
+
+- In a component use `useT()`; in browser code outside React, `pageT()`. For
+  a sentence with a link or code in it, use `<T k="..." tags={{ link: ... }} />`.
+- One message is a whole sentence. Don't join fragments or add an "s".
+- If a message is ambiguous on its own (is "Download" a button or a speed?),
+  explain it in `locales/en.notes.json`, under the same key.
+- Dates use `useDateLocale()`, decimals `toFixedIn()`. English keeps following
+  the system's region.
+- The server speaks English everywhere: logs, reports, the MCP server and
+  checks such as `needsSudoPassword()`. `say("server.key", values)` returns
+  that English and remembers the key, `jsonError()` and the measurement events
+  send it along as `refs`, and the page translates it with `tell()`. Text from
+  the operating system or iperf3 has no key and is shown as it is.
+
+The language is the one chosen in Settings (a cookie, set by
+`PUT /api/language`), else the system's (the desktop app passes it in
+`WIFI_HEATMAPPER_LOCALE`) or the browser's, else English.
+
+`npm run dev:pseudo` shows the app in a made-up language: accented, about 40%
+longer, each message in [brackets]. Text without brackets isn't in `en.json`;
+text that is cut off won't fit other languages either. It is made from
+`en.json` at start (`src/lib/i18n/pseudo.ts`) and is not in production builds.
+
+`npm run i18n:find` searches the source code for text that isn't in `en.json`.
+Text that is right as it is, such as a name, goes in `locales/en.ignore.json`
+with the reason. It can miss text in server code; `-- --all` searches wider.
+
+`npm run check:i18n` (part of `npm run check`) fails on changed placeholders or
+markup, missing plural forms, keys English doesn't have, keys the code uses
+that don't exist, and messages nothing uses.
+
+**When you add or change text, change only `en.json`.** You don't need to
+translate it, and nothing fails without a translation:
+
+- A new message shows in English in the other languages until it is translated.
+- After rewording one, its translations stay in use and are listed as out of
+  date.
+- If the *meaning* changes, use a new key, so an old translation can't say the
+  wrong thing. Delete the old key from every language.
+- If you rename a `{placeholder}`, rename it in the translations as well.
+- If the translations still fit (you fixed a typo), say so:
+  `npm run i18n:record -- all the.key`.
+
+`npm run i18n:status` lists what each language lacks or has out of date, with
+the old and the new English: do this before a release, and send translators
+their list. `locales/<code>.source.json` is how it knows which English a
+translation was made from. After applying translations, run
+`npm run i18n:record -- <code>` and commit that file too.
+
+[locales/README.md](locales/README.md) is the guide for translators.
+To add a language, copy `locales/en.json` to `locales/<code>.json`, translate
+it, and add the code to `src/lib/i18n/catalogs.ts` and
+`desktop/src-tauri/src/i18n.rs` (the menu and start page). The picker in
+Settings shows up once there are two languages. This has nothing to do with
+`data/localization/`, which is for reading `netsh` output on Windows.
 
 ## Writing e2e tests
 

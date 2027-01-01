@@ -272,7 +272,6 @@ export function moveNamesToMarkers(
  */
 export const ACCESS_POINT_ICONS = {
   router: {
-    label: "Router",
     paths: [
       "M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z",
       "M6.01 18H6",
@@ -283,7 +282,6 @@ export const ACCESS_POINT_ICONS = {
     ],
   },
   wifi: {
-    label: "Mesh node or extender",
     paths: [
       "M12 20h.01",
       "M2 8.82a15 15 0 0 1 20 0",
@@ -292,7 +290,6 @@ export const ACCESS_POINT_ICONS = {
     ],
   },
   tower: {
-    label: "Outdoor access point",
     paths: [
       "M4.9 16.1C1 12.2 1 5.8 4.9 1.9",
       "M7.8 4.7a6.14 6.14 0 0 0-.8 7.5",

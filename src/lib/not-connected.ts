@@ -6,29 +6,31 @@
  * "no signal". Scanners set `notConnected` in their answer; nothing looks
  * at the message.
  */
+import { say } from "@/lib/i18n/say";
 import type { WifiScanResults } from "./types";
 
 /** Wi-Fi is switched off: says nothing about the signal here. */
 export class WifiOffError extends Error {
   constructor() {
-    super("Wi-Fi is off. Turn it on and try again.");
+    super(say("server.wifiOff"));
   }
 }
 
 export class NotConnectedError extends Error {
-  constructor(
-    message = "Wi-Fi is not connected. Connect to a Wi-Fi network and try again.",
-  ) {
+  constructor(message = say("server.notConnected")) {
     super(message);
   }
 }
 
 /** A scanner's answer for an error it caught. */
-export function failedReading(err: unknown, prefix = ""): WifiScanResults {
+export function failedReading(
+  err: unknown,
+  wrap?: "server.cantGetWifi",
+): WifiScanResults {
   if (err instanceof NotConnectedError) {
     return { SSIDs: [], reason: err.message, notConnected: true };
   }
   if (err instanceof WifiOffError) return { SSIDs: [], reason: err.message };
   const message = err instanceof Error ? err.message : String(err);
-  return { SSIDs: [], reason: prefix + message };
+  return { SSIDs: [], reason: wrap ? say(wrap, { error: message }) : message };
 }

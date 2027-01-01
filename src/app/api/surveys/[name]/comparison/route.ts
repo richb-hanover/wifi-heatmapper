@@ -7,6 +7,7 @@
  *
  * Both return the survey. Neither changes the current readings.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import * as store from "@/lib/survey-store";
 import { setComparison } from "@/lib/survey-ops";
@@ -22,7 +23,7 @@ async function change({ params }: Context, on: boolean) {
     const survey = await store.mutate(name, (s) => setComparison(s, on));
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to change the comparison");
+    return storeErrorResponse(err, say("server.cantCompare"));
   }
 }
 

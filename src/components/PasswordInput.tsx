@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/lib/i18n/client";
 
 type PasswordInputProps = {
   id?: string;
@@ -13,8 +14,9 @@ export function PasswordInput({
   id,
   value,
   onChange,
-  placeholder = "Enter password",
+  placeholder,
 }: PasswordInputProps) {
+  const t = useT();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -23,7 +25,7 @@ export function PasswordInput({
         id={id}
         type={visible ? "text" : "password"}
         className="pr-10"
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("password.enter")}
         autoComplete="new-password"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -31,7 +33,7 @@ export function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible(!visible)}
-        aria-label={visible ? "Hide password" : "Show password"}
+        aria-label={t(visible ? "password.hide" : "password.show")}
         className="absolute right-1 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

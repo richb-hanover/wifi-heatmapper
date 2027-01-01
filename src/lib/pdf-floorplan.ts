@@ -13,6 +13,8 @@
  * when it takes too long.
  */
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { english, type Translate } from "@/lib/i18n/catalogs";
+import { pageT } from "@/lib/i18n/client";
 
 const PDFJS_URL = "/pdfjs/";
 
@@ -44,19 +46,16 @@ export function renderScale(width: number, height: number): number {
 /** A PDF that can't be used; the message is for the user. */
 export class PdfError extends Error {}
 
-const TOO_SLOW =
-  "This PDF takes too long to draw. Export it as an image, or take a screenshot of the plan.";
-
 /** pdf.js's errors, by name, in plain words. */
-export function pdfErrorMessage(err: unknown): string {
+export function pdfErrorMessage(err: unknown, t: Translate = english): string {
   if (err instanceof PdfError) return err.message;
   switch (err instanceof Error ? err.name : "") {
     case "PasswordException":
-      return "This PDF is protected with a password. Save a copy without the password, or take a screenshot of the plan.";
+      return t("pdf.password");
     case "InvalidPDFException":
-      return "This PDF can't be read. The file may be damaged.";
+      return t("pdf.damaged");
     default:
-      return "This PDF can't be drawn. Export it as an image, or take a screenshot of the plan.";
+      return t("pdf.cantDraw");
   }
 }
 
@@ -72,7 +71,10 @@ export interface OpenPdf {
 function limited<T>(work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new PdfError(TOO_SLOW)), TIMEOUT_MS);
+    timer = setTimeout(
+      () => reject(new PdfError(pageT()("pdf.tooSlow"))),
+      TIMEOUT_MS,
+    );
   });
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
@@ -112,9 +114,7 @@ function release(canvas: HTMLCanvasElement) {
 /** Open a PDF; close() it when done. Rejects with a PdfError. */
 export async function openPdf(file: File): Promise<OpenPdf> {
   if (file.size > MAX_PDF_BYTES) {
-    throw new PdfError(
-      "This PDF is too large (at most 100 MB). Export just the floor plan page, or take a screenshot of it.",
-    );
+    throw new PdfError(pageT()("pdf.tooLarge"));
   }
   const base = new URL(PDFJS_URL, window.location.href).href;
   let worker: Worker | undefined;
@@ -173,6 +173,8 @@ export async function openPdf(file: File): Promise<OpenPdf> {
     };
   } catch (err) {
     worker?.terminate();
-    throw err instanceof PdfError ? err : new PdfError(pdfErrorMessage(err));
+    throw err instanceof PdfError
+      ? err
+      : new PdfError(pdfErrorMessage(err, pageT()));
   }
 }

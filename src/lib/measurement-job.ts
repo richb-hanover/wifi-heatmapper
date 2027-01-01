@@ -15,6 +15,7 @@
  * Kept on globalThis because Next.js may load this module once per route
  * bundle; every route must see the same job and listeners.
  */
+import { refsFor, say } from "@/lib/i18n/say";
 import { nanoid } from "nanoid";
 import type {
   MeasurementEvent,
@@ -136,6 +137,16 @@ function publish(job: Job, event: MeasurementEvent) {
     y: job.y,
     state: job.state,
     ...(job.replaces ? { replaces: job.replaces } : {}),
+    ...refsFor(
+      event.header,
+      event.warning,
+      event.type === "done" ? event.status : "",
+      event.fields?.strength,
+      event.fields?.tcp,
+      event.fields?.udp,
+      event.fields?.nearby,
+      event.fields?.nearbyNote,
+    ),
   };
   job.progress = full;
   broadcast(full);
@@ -227,7 +238,7 @@ export async function startMeasurement(
   }
   hub().current = job;
 
-  publish(job, { type: "update", header: "Starting", status: "" });
+  publish(job, { type: "update", header: say("server.starting"), status: "" });
   void run(job, request.settings, runner).finally(() => {
     job.isSettled = true;
     markSettled();
@@ -246,7 +257,7 @@ export function stopMeasurement(id?: string): boolean {
   if (id && job.id !== id) return false;
   logger.info(`Measurement ${job.id} cancelled`);
   job.abortController.abort(new Error("cancelled"));
-  finish(job, "cancelled", { error: "Measurement cancelled" });
+  finish(job, "cancelled", { error: say("server.wasCancelled") });
   return true;
 }
 
@@ -264,18 +275,18 @@ function finish(
   const header =
     state === "done"
       ? details.warning
-        ? "Saved without speed"
-        : "Measurement complete"
+        ? say("server.savedNoSpeed")
+        : say("server.complete")
       : state === "cancelled"
-        ? "Cancelled"
-        : "Error";
+        ? say("server.cancelled")
+        : say("server.error");
   publish(job, {
     type: "done",
     header,
     status:
       state === "done"
         ? (job.progress?.status ?? "")
-        : (details.error ?? "The measurement failed."),
+        : (details.error ?? say("server.failed")),
     ...(fields ? { fields } : {}),
     ...(details.warning ? { warning: details.warning } : {}),
     ...(details.pointId ? { pointId: details.pointId } : {}),
@@ -294,10 +305,7 @@ async function savePoint(
     if (job.replaces) {
       const next = replaceReading(survey, job.replaces, reading);
       if (!next) {
-        throw new store.SurveyChangeError(
-          "This point was deleted, so the new reading was not saved.",
-          404,
-        );
+        throw new store.SurveyChangeError(say("server.pointDeleted"), 404);
       }
       pointId = job.replaces;
       return next;
@@ -348,7 +356,7 @@ async function run(job: Job, settings: PartialHeatmapSettings, runner: Runner) {
       },
     });
   } catch (err) {
-    if (timedOut) fail("The measurement did not finish in time.");
+    if (timedOut) fail(say("server.timeout"));
     else if (signal.aborted) finish(job, "cancelled");
     else fail(err instanceof Error ? err.message : String(err));
     return;
@@ -358,14 +366,14 @@ async function run(job: Job, settings: PartialHeatmapSettings, runner: Runner) {
 
   // cancelled while the last step ran: never save
   if (signal.aborted || isFinished(job.state)) {
-    if (timedOut) fail("The measurement did not finish in time.");
+    if (timedOut) fail(say("server.timeout"));
     else finish(job, "cancelled");
     return;
   }
   const { wifiData, iperfData, nearby, status, warning, fields } = result;
   if (status) return fail(status, fields, result.notConnected);
   if (!wifiData || !iperfData) {
-    return fail("The measurement returned no data.", fields);
+    return fail(say("server.noData"), fields);
   }
 
   job.state = "saving";
@@ -381,7 +389,7 @@ async function run(job: Job, settings: PartialHeatmapSettings, runner: Runner) {
     return fail(
       err instanceof store.SurveyChangeError
         ? err.message
-        : `The measurement could not be saved: ${err}`,
+        : say("server.notSaved", { error: String(err) }),
       fields,
     );
   }
@@ -420,9 +428,14 @@ export async function saveNoSignal(
   delete job.notConnected;
   job.progress = {
     type: "update",
-    header: "Saving",
+    header: say("server.saving"),
     status: "Signal strength: No signal",
-    fields: { strength: "No signal", tcp: "Off", udp: "Off", mode: "signal" },
+    fields: {
+      strength: say("server.noSignal"),
+      tcp: say("server.off"),
+      udp: say("server.off"),
+      mode: "signal",
+    },
   };
   finish(job, "done", { pointId });
   return snapshot(job);

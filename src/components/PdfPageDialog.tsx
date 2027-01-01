@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { OpenPdf } from "@/lib/pdf-floorplan";
+import { useT } from "@/lib/i18n/client";
 
 /** Pages offered: enough for any set of plans, not for a whole book. */
 const MAX_PAGES = 60;
@@ -29,6 +30,7 @@ export function PdfPageDialog({
   onChoose: (page: number) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const count = Math.min(pdf.pageCount, MAX_PAGES);
   // page -> its picture; null: this page can't be drawn
   const [pictures, setPictures] = useState<Record<number, string | null>>({});
@@ -55,10 +57,13 @@ export function PdfPageDialog({
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
       <DialogContent className="max-w-2xl" data-testid="pdf-page-dialog">
         <DialogHeader>
-          <DialogTitle>Which page is the floor plan?</DialogTitle>
+          <DialogTitle>{t("pdf.title")}</DialogTitle>
           <DialogDescription className="break-words">
-            {fileName} has {pdf.pageCount} pages
-            {pdf.pageCount > count ? `; these are the first ${count}` : ""}.
+            {t(pdf.pageCount > count ? "pdf.manyPages" : "pdf.pages", {
+              file: fileName,
+              count: pdf.pageCount,
+              shown: count,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="-m-1 grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3">
@@ -78,12 +83,12 @@ export function PdfPageDialog({
                     className="max-h-full max-w-full border bg-white"
                   />
                 ) : pictures[page] === null ? (
-                  "No preview"
+                  t("pdf.noPreview")
                 ) : (
-                  "Loading"
+                  t("common.loading")
                 )}
               </span>
-              Page {page}
+              {t("pdf.page", { page })}
             </button>
           ))}
         </div>

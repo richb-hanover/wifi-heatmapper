@@ -10,6 +10,7 @@ import {
   nameCandidates,
 } from "./floorplan-files";
 import { type OpenPdf, openPdf, pdfErrorMessage } from "./pdf-floorplan";
+import { pageT, serverError } from "@/lib/i18n/client";
 
 export type Failure = { error: string };
 
@@ -25,10 +26,10 @@ async function post(
       return { status: res.status, body: answer };
     }
     return {
-      error: typeof answer.error === "string" ? answer.error : fallback,
+      error: serverError(answer) ?? fallback,
     };
   } catch {
-    return { error: "The app did not answer. Try again." };
+    return { error: pageT()("error.noAnswer") };
   }
 }
 
@@ -44,7 +45,9 @@ export async function uploadFloorplan(
 ): Promise<{ name: string } | Failure> {
   if (image.size > MAX_IMAGE_BYTES) {
     return {
-      error: `The image is too large (at most ${megabytes(MAX_IMAGE_BYTES)} MB).`,
+      error: pageT()("upload.imageTooLarge", {
+        max: megabytes(MAX_IMAGE_BYTES),
+      }),
     };
   }
   for (const candidate of nameCandidates(name)) {
@@ -53,13 +56,13 @@ export async function uploadFloorplan(
     const answer = await post(
       "/api/media",
       formData,
-      "The file could not be saved. Use a PNG, JPEG or WebP image.",
+      pageT()("upload.notSaved"),
     );
     if ("error" in answer) return answer;
     if (answer.status !== 409) return { name: String(answer.body.name) };
-    if (!findFreeName) return { error: String(answer.body.error) };
+    if (!findFreeName) return { error: serverError(answer.body) ?? "" };
   }
-  return { error: `Every name like "${name}" is taken.` };
+  return { error: pageT()("upload.namesTaken", { name }) };
 }
 
 /** Import an exported survey; resolves to the floor plan's name. */
@@ -68,16 +71,18 @@ export async function importSurveyFile(
 ): Promise<{ name: string; points: number } | Failure> {
   if (file.size > MAX_SURVEY_FILE_BYTES) {
     return {
-      error: `The file is too large (at most ${megabytes(MAX_SURVEY_FILE_BYTES)} MB).`,
+      error: pageT()("upload.fileTooLarge", {
+        max: megabytes(MAX_SURVEY_FILE_BYTES),
+      }),
     };
   }
   const answer = await post(
     "/api/surveys/import",
     file,
-    "The survey could not be saved.",
+    pageT()("upload.surveyNotSaved"),
   );
   if ("error" in answer) return answer;
-  if (answer.status === 409) return { error: String(answer.body.error) };
+  if (answer.status === 409) return { error: serverError(answer.body) ?? "" };
   return {
     name: String(answer.body.floorplanImageName),
     points: (answer.body.surveyPoints as unknown[]).length,
@@ -89,7 +94,7 @@ export async function tryOpenPdf(file: File): Promise<OpenPdf | Failure> {
   try {
     return await openPdf(file);
   } catch (err) {
-    return { error: pdfErrorMessage(err) };
+    return { error: pdfErrorMessage(err, pageT()) };
   }
 }
 
@@ -103,7 +108,7 @@ export async function uploadPdfPage(
     const image = await pdf.render(page);
     return await uploadFloorplan(image, name, { findFreeName: true });
   } catch (err) {
-    return { error: pdfErrorMessage(err) };
+    return { error: pdfErrorMessage(err, pageT()) };
   } finally {
     pdf.close();
   }

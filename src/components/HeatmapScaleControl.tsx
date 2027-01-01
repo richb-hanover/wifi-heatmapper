@@ -6,15 +6,17 @@ import {
   HeatmapScale,
 } from "@/lib/types";
 import { isPercentage, isValidHeatmapRange } from "@/lib/heatmap-scale";
+import type { MessageKey } from "@/lib/i18n/catalogs";
 import { Switch } from "./ui/switch";
 import { Input } from "./ui/input";
+import { useT } from "@/lib/i18n/client";
 
-const automaticText: Partial<Record<HeatmapProperty, string>> = {
-  signalStrength: "Default: 0–100%.",
-  snr: "Default: 0–50 dB.",
-  jitterMs: "Default: 0–90 ms. Green up to about 40.",
-  packetLoss: "Default: 0–5%. Green up to about 2.",
-  retransmits: "Automatic: 0 to this map's maximum, at least 100.",
+const automaticText: Partial<Record<HeatmapProperty, MessageKey>> = {
+  signalStrength: "scale.signalStrength",
+  snr: "scale.snr",
+  jitterMs: "scale.jitterMs",
+  packetLoss: "scale.packetLoss",
+  retransmits: "scale.retransmits",
 };
 
 export function HeatmapScaleControl({
@@ -37,6 +39,7 @@ export function HeatmapScaleControl({
   speedScale: boolean;
   onChange: (key: HeatmapKey, scale: HeatmapScale) => void;
 }) {
+  const t = useT();
   const remembered = isValidHeatmapRange(scale, property);
   const fixed = remembered && scale.enabled;
   const current = remembered ? scale : automaticRange;
@@ -77,7 +80,7 @@ export function HeatmapScaleControl({
         <span>{title}</span>
         <Switch
           id={id}
-          aria-label={`Fixed scale for ${label}`}
+          aria-label={t("scale.fixedFor", { map: label })}
           checked={fixed}
           onCheckedChange={(enabled) =>
             onChange(mapKey, {
@@ -91,9 +94,9 @@ export function HeatmapScaleControl({
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1 text-xs text-muted-foreground">
-              Lower
+              {t("scale.lower")}
               <Input
-                aria-label={`${label} lower value`}
+                aria-label={t("scale.lowerOf", { map: label })}
                 type="number"
                 min={0}
                 max={isPercentage(property) ? 100 : undefined}
@@ -103,9 +106,9 @@ export function HeatmapScaleControl({
               />
             </label>
             <label className="space-y-1 text-xs text-muted-foreground">
-              Upper
+              {t("scale.upper")}
               <Input
-                aria-label={`${label} upper value`}
+                aria-label={t("scale.upperOf", { map: label })}
                 type="number"
                 min={0}
                 max={isPercentage(property) ? 100 : undefined}
@@ -117,17 +120,21 @@ export function HeatmapScaleControl({
           </div>
           {!valid && (
             <p role="alert" className="text-xs text-muted-foreground">
-              Lower must be 0 or more and less than upper.
-              {isPercentage(property) ? " Upper must be 100 or less." : ""}
+              {t(
+                isPercentage(property)
+                  ? "scale.invalidPercent"
+                  : "scale.invalid",
+              )}
             </p>
           )}
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          {speedScale
-            ? "Automatic: red below 5 Mbps, green from 25."
-            : (automaticText[property] ??
-              "Automatic: 0 to this map's maximum.")}
+          {t(
+            speedScale
+              ? "scale.speed"
+              : (automaticText[property] ?? "scale.automatic"),
+          )}
         </p>
       )}
     </div>

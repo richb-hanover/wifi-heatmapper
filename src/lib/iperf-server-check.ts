@@ -1,3 +1,4 @@
+import { say } from "@/lib/i18n/say";
 import net from "node:net";
 import { PartialHeatmapSettings, WifiScanResults } from "./types";
 import {
@@ -39,14 +40,14 @@ export function unreachableReason(
   const where = parsed
     ? formatServerAddress({ ...parsed, port: parsed.port ?? defaultPort })
     : address;
-  return `Can't reach the speed test server at ${where}. Check that iperf3 -s is running there and that no firewall blocks the port.`;
+  return say("server.unreachable", { where });
 }
 
 /** The reason shown for an empty or malformed server address. */
 export function badAddressReason(address: string): string {
   return address?.trim()
-    ? `"${address.trim()}" is not a valid speed test server address. Use a host name or IP address, optionally followed by :port.`
-    : "No speed test server is set.";
+    ? say("server.badAddress", { address: address.trim() })
+    : say("server.noServer");
 }
 
 /**

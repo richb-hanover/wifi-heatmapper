@@ -2,6 +2,7 @@
 import * as Slider from "@radix-ui/react-slider";
 import { useSettings } from "@/components/GlobalSettings";
 import { Switch } from "./ui/switch";
+import { useT } from "@/lib/i18n/client";
 
 function LabelSlider({
   id,
@@ -53,10 +54,11 @@ function LabelSlider({
 
 /** The "Show readings at points" switch and how those labels look. */
 export function ReadingLabelSettings() {
+  const t = useT();
   const { settings, updateSettings } = useSettings();
   return (
     <div>
-      <h2 className="mb-1.5 text-sm font-medium">Labels</h2>
+      <h2 className="mb-1.5 text-sm font-medium">{t("labels.title")}</h2>
       <label className="flex items-center gap-2.5 text-sm">
         <Switch
           id="show-point-values"
@@ -66,34 +68,31 @@ export function ReadingLabelSettings() {
             updateSettings({ showPointValues: checked })
           }
         />
-        Show readings at points
+        {t("labels.show")}
       </label>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Put each measurement&apos;s value on its spot, on the colour of its dot
-        on the floor plan.
-      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{t("labels.hint")}</p>
       {settings.showPointValues && (
         <div className="mt-3 space-y-3 border-t pt-3">
           <LabelSlider
             id="point-value-scale"
-            label="Text size"
+            label={t("labels.size")}
             value={settings.pointValueScale}
             min={40}
             max={160}
             step={5}
             display={`${settings.pointValueScale}%`}
-            thumbLabel="Reading text size"
+            thumbLabel={t("labels.sizeThumb")}
             onChange={(pointValueScale) => updateSettings({ pointValueScale })}
           />
           <LabelSlider
             id="point-value-opacity"
-            label="Background opacity"
+            label={t("labels.opacity")}
             value={settings.pointValueOpacity}
             min={0}
             max={1}
             step={0.05}
             display={`${Math.round(settings.pointValueOpacity * 100)}%`}
-            thumbLabel="Reading background opacity"
+            thumbLabel={t("labels.opacityThumb")}
             onChange={(pointValueOpacity) =>
               updateSettings({ pointValueOpacity })
             }
@@ -102,10 +101,10 @@ export function ReadingLabelSettings() {
             className="flex items-center justify-between gap-2 text-sm"
             data-testid="point-value-colour"
           >
-            <span>Text colour</span>
+            <span>{t("labels.colour")}</span>
             <input
               type="color"
-              aria-label="Text colour"
+              aria-label={t("labels.colour")}
               value={settings.pointValueColor}
               onChange={(event) =>
                 updateSettings({ pointValueColor: event.target.value })

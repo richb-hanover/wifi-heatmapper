@@ -16,6 +16,7 @@
  * old file and drops what isn't part of a survey (a sudo password). Nothing
  * that exists is overwritten: a taken name gets a number ("Plan 2.png").
  */
+import { say } from "@/lib/i18n/say";
 import { mkdir, readdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { MAX_IMAGE_BYTES, megabytes, nameCandidates } from "./floorplan-files";
@@ -108,13 +109,11 @@ async function imageFrom(
     // An export from before 1.1. With the plan already here, use its image.
     const existing = safeFileName(wanted) ? await readImage(wanted) : null;
     if (existing) return existing.bytes;
-    throw new SurveyChangeError(
-      `This file has no floor plan image in it. Add the image as "${wanted}" first, then import the file again.`,
-    );
+    throw new SurveyChangeError(say("server.importNoImage", { name: wanted }));
   }
   const bytes = decodeBase64(file.floorplanImage.data);
   if (!bytes?.length) {
-    throw new SurveyChangeError("The floor plan image in this file is damaged");
+    throw new SurveyChangeError(say("server.importDamaged"));
   }
   return bytes;
 }
@@ -127,33 +126,27 @@ async function imageFrom(
 export async function importSurvey(raw: unknown): Promise<SurveyDocument> {
   const parsed = surveyExportSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new SurveyChangeError("This file is not a WiFi Heatmapper survey");
+    throw new SurveyChangeError(say("server.importNotASurvey"));
   }
   const file = parsed.data;
   if ((file.exportVersion ?? 0) > EXPORT_VERSION) {
-    throw new SurveyChangeError(
-      "This file was made by a newer version of the app. Update the app to import it.",
-    );
+    throw new SurveyChangeError(say("server.importNewer"));
   }
 
   const name = normalizeUploadName(file.floorplanImageName);
   if (!name || !isImageFileName(name)) {
-    throw new SurveyChangeError(
-      "The floor plan in this file does not have the name of a PNG, JPEG or WebP image",
-    );
+    throw new SurveyChangeError(say("server.importBadName"));
   }
   const bytes = await imageFrom(file);
   if (bytes.length > MAX_IMAGE_BYTES) {
     throw new SurveyChangeError(
-      `The floor plan image in this file is too large (at most ${megabytes(MAX_IMAGE_BYTES)} MB)`,
+      say("server.importTooLarge", { max: megabytes(MAX_IMAGE_BYTES) }),
       413,
     );
   }
   const extension = imageExtensionOf(bytes);
   if (!extension) {
-    throw new SurveyChangeError(
-      "The floor plan in this file is not a PNG, JPEG or WebP image",
-    );
+    throw new SurveyChangeError(say("server.importBadImage"));
   }
   // The extension says what the image really is (a JPEG saved as .png)
   const given = path.extname(name);
@@ -191,7 +184,7 @@ async function saveAsNew(
       throw err;
     }
   }
-  throw new SurveyChangeError(`Every name like "${wanted}" is taken`, 409);
+  throw new SurveyChangeError(say("server.namesTaken", { name: wanted }), 409);
 }
 
 const hasCode = (err: unknown, code: string) =>

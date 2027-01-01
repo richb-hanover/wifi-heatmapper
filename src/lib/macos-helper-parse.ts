@@ -12,6 +12,7 @@
  *
  * SSID and BSSID are null until the helper app has Location permission.
  */
+import { say } from "@/lib/i18n/say";
 import { WifiResults } from "./types";
 import {
   bySignalStrength,
@@ -86,18 +87,20 @@ export function parseHelperDocument(input: string | object): HelperDocument {
       doc = JSON.parse(input);
     } catch {
       throw new Error(
-        `The Wi-Fi helper printed something that is not JSON: ${input.slice(0, 200)}`,
+        say("server.helperNotJson", {
+          output: input.slice(0, 200),
+        }),
       );
     }
   } else {
     doc = input;
   }
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
-    throw new Error("The Wi-Fi helper printed an unexpected result.");
+    throw new Error(say("server.helperUnexpected"));
   }
   const d = doc as HelperDocument;
   if (typeof d.error === "string" && d.error) {
-    throw new Error(`Wi-Fi helper: ${d.error}`);
+    throw new Error(say("server.helperSays", { error: d.error }));
   }
   return d;
 }
@@ -151,7 +154,7 @@ export function parseHelperInfo(input: string | object): HelperInfo {
   const doc = parseHelperDocument(input);
   const iface = doc.interface;
   if (!iface || typeof iface !== "object") {
-    throw new Error("The Wi-Fi helper did not report a Wi-Fi interface.");
+    throw new Error(say("server.helperNoInterface"));
   }
   const associated =
     iface.associated ?? (num(iface.rssi) !== 0 && num(iface.channel) !== 0);

@@ -9,6 +9,7 @@
  * Points, the floor plan, its size and the sudo password are never copied.
  * 404 if the source has no survey; the target is created if it has none.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import * as store from "@/lib/survey-store";
 import { copySettingsQuerySchema } from "@/lib/schema";
@@ -23,6 +24,6 @@ export async function POST(request: NextRequest) {
   try {
     return NextResponse.json(await store.copyFrom(from, to, parts));
   } catch (err) {
-    return storeErrorResponse(err, "Unable to copy settings");
+    return storeErrorResponse(err, say("server.cantCopy"));
   }
 }

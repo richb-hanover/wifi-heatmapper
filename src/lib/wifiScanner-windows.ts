@@ -1,3 +1,4 @@
+import { say } from "@/lib/i18n/say";
 import {
   PartialHeatmapSettings,
   WifiResults,
@@ -141,8 +142,7 @@ export class NetshWifiActions implements WifiActions {
  */
 const LOCATION_SETTINGS_URI = "ms-settings:privacy-location";
 
-export const LOCATION_PERMISSION_MESSAGE =
-  "Windows needs location access to share Wi-Fi details. Open Settings → Privacy & security → Location, turn on Location services and “Let desktop apps access your location”, then try again.";
+export const LOCATION_PERMISSION_MESSAGE = say("server.windowsLocation");
 
 export function needsLocationPermission(netshOutput: string): boolean {
   return netshOutput.includes(LOCATION_SETTINGS_URI);
@@ -344,13 +344,13 @@ export function parseNetshInterfaces(output: string): WifiResults {
   // localization table for. (Partial matches are tolerated: some fields
   // are simply left at their defaults.)
   if (matchedLabels === 0) {
-    throw new Error(
-      `Could not read Wi-Fi info. Perhaps wifi-heatmapper is not localized for your system. See https://github.com/hnykda/wifi-heatmapper/issues/26 for details.`,
-    );
+    throw new Error(say("server.notLocalized", {}));
   }
   if (!isValidMacAddress(networkInfo.bssid)) {
     throw new Error(
-      `Invalid BSSID when parsing netsh output: ${networkInfo.bssid}`,
+      say("server.badBssid", {
+        bssid: networkInfo.bssid,
+      }),
     );
   }
   //set frequency band and rssi
@@ -405,7 +405,7 @@ export function findProfileFromSSID(
     }
   }
   if (!profile) {
-    throw new Error("No profile name found");
+    throw new Error(say("server.noProfile"));
   }
 
   // Now see what SSIDs this file contains
@@ -419,7 +419,7 @@ export function findProfileFromSSID(
   }
   // no SSIDs at all is an error
   if (ssidLines.length == 0) {
-    throw new Error(`Can't find an SSID for profile ${profile}`);
+    throw new Error(say("server.noSsid", { profile: String(profile) }));
   }
   for (const ssid of ssidLines) {
     if (ssid == theSSID) {
@@ -477,7 +477,9 @@ export class WindowsWifiActions extends NetshWifiActions {
         // another spot: no scan is better than a stale one
         return {
           SSIDs: [],
-          reason: `Windows could not scan for access points: ${err instanceof Error ? err.message : String(err)}`,
+          reason: say("server.windowsScan", {
+            error: err instanceof Error ? err.message : String(err),
+          }),
         };
       }
       this.fallback("scan", err);
@@ -502,7 +504,7 @@ export class WindowsWifiActions extends NetshWifiActions {
         unavailable === "off"
           ? new WifiOffError()
           : unavailable === "no-adapter"
-            ? new Error("No Wi-Fi adapter found.")
+            ? new Error(say("server.noAdapter"))
             : new NotConnectedError(),
       );
     } catch (err) {

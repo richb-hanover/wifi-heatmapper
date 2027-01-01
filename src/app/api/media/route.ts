@@ -7,6 +7,8 @@
  * GET  /api/media/<name>    -> the image bytes (see [name]/route.ts)
  * DELETE /api/media/<name>  -> remove the image (see [name]/route.ts)
  */
+import { jsonError } from "@/lib/api-helpers";
+import { say } from "@/lib/i18n/say";
 import { NextResponse } from "next/server";
 import { mkdir, readdir, writeFile, access } from "fs/promises";
 import path from "path";
@@ -28,10 +30,7 @@ export async function GET() {
       .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     return NextResponse.json({ files });
   } catch (err) {
-    return NextResponse.json(
-      { error: `Unable to list floor plans: ${err}` },
-      { status: 500 },
-    );
+    return jsonError(500, say("server.cantListPlans", { error: String(err) }));
   }
 }
 
@@ -40,23 +39,18 @@ export async function POST(req: Request) {
   const file = formData.get("file");
 
   if (!(file instanceof File) || typeof file.name !== "string") {
-    return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+    return jsonError(400, say("server.noFile"));
   }
 
   const name = normalizeUploadName(file.name);
   if (!name || !isImageFileName(name)) {
-    return NextResponse.json(
-      { error: "Only PNG, JPEG or WebP images can be used as floor plans." },
-      { status: 400 },
-    );
+    return jsonError(400, say("server.onlyImages"));
   }
 
   if (file.size > MAX_IMAGE_BYTES) {
-    return NextResponse.json(
-      {
-        error: `The image is too large (at most ${megabytes(MAX_IMAGE_BYTES)} MB).`,
-      },
-      { status: 413 },
+    return jsonError(
+      413,
+      say("upload.imageTooLarge", { max: megabytes(MAX_IMAGE_BYTES) }),
     );
   }
 
@@ -66,10 +60,7 @@ export async function POST(req: Request) {
 
   try {
     await access(filePath);
-    return NextResponse.json(
-      { error: `A floor plan named "${name}" already exists.`, name },
-      { status: 409 },
-    );
+    return jsonError(409, say("server.planExists", { name }), { name });
   } catch {
     // does not exist yet - good
   }

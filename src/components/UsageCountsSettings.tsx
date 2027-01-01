@@ -16,15 +16,31 @@ import {
   isLockedOff,
   PRIVACY_DOC_PATH,
   TELEMETRY_ENV,
-  USAGE_COUNTS_PROMISE,
-  USAGE_COUNTS_WHY,
 } from "@/lib/usage-counts";
+import { T, useDateLocale, useT } from "@/lib/i18n/client";
 
-const code = "rounded bg-muted px-1 py-0.5 font-mono text-xs";
+const tags = {
+  code: (text: string) => (
+    <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+      {text}
+    </code>
+  ),
+  link: (text: string) => (
+    <a
+      href={`${SITE_URL}/${PRIVACY_DOC_PATH}`}
+      target="_blank"
+      rel="noreferrer"
+      className="text-brand underline-offset-4 hover:underline"
+      data-testid="usage-privacy-link"
+    >
+      {text}
+    </a>
+  ),
+};
 
-function formatTime(iso: string): string {
+function formatTime(iso: string, locale: string | undefined): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString();
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(locale);
 }
 
 /**
@@ -33,6 +49,8 @@ function formatTime(iso: string): string {
  * exact event (built by the server's own event builder).
  */
 export function UsageCountsSettings() {
+  const t = useT();
+  const dateLocale = useDateLocale();
   const { info, setEnabled } = useUsageCounts();
   const status = useAppStatus();
   const locked = isLockedOff(info?.offReason ?? null);
@@ -41,17 +59,14 @@ export function UsageCountsSettings() {
     if (!(await setEnabled(on))) {
       toast({
         variant: "destructive",
-        title: "Could not change usage counts",
-        description: "The setting was not saved. Try again.",
+        title: t("usage.failed"),
+        description: t("usage.failedBody"),
       });
     }
   };
 
   return (
-    <FormSection
-      title="Usage counts"
-      description="Anonymous counts of installs, app starts and measurements. Never network names, addresses or results."
-    >
+    <FormSection title={t("usage.title")} description={t("usage.hint")}>
       <div className="flex items-start gap-3">
         <Switch
           id="usageCounts"
@@ -63,7 +78,7 @@ export function UsageCountsSettings() {
         />
         <div className="grid gap-0.5">
           <label htmlFor="usageCounts" className="text-sm font-medium">
-            Send anonymous usage counts
+            {t("usage.toggle")}
           </label>
           <p
             id="usage-status"
@@ -71,12 +86,13 @@ export function UsageCountsSettings() {
             data-testid="usage-status"
           >
             {!info
-              ? "Checking…"
+              ? t("usage.checking")
               : info.offReason
                 ? describeOffReason(info.offReason, {
                     desktopApp: status?.desktopApp,
+                    t,
                   })
-                : "On. Saved for this computer, not in your surveys."}
+                : t("usage.on")}
           </p>
         </div>
       </div>
@@ -87,8 +103,11 @@ export function UsageCountsSettings() {
           data-testid="usage-last-sent"
         >
           {info.lastSent
-            ? `Last sent: ${info.lastSent.event}, ${formatTime(info.lastSent.at)}.`
-            : "Nothing sent from this computer yet."}
+            ? t("usage.lastSent", {
+                event: info.lastSent.event,
+                time: formatTime(info.lastSent.at, dateLocale),
+              })
+            : t("usage.nothingSent")}
         </p>
       )}
 
@@ -98,10 +117,10 @@ export function UsageCountsSettings() {
             className="py-2 text-sm font-medium"
             data-testid="usage-why-toggle"
           >
-            Why
+            {t("usage.why")}
           </AccordionTrigger>
           <AccordionContent className="leading-relaxed" data-testid="usage-why">
-            {USAGE_COUNTS_WHY} {USAGE_COUNTS_PROMISE}
+            {t("usage.whyBody")}
           </AccordionContent>
         </AccordionItem>
         <AccordionItem value="sent" className="border-b-0">
@@ -109,19 +128,13 @@ export function UsageCountsSettings() {
             className="py-2 text-sm font-medium"
             data-testid="usage-sent-toggle"
           >
-            What&apos;s sent
+            {t("usage.sent")}
           </AccordionTrigger>
           <AccordionContent className="grid gap-3">
             {info && (
               <div className="grid gap-2">
                 <p className="max-w-[70ch] text-sm text-muted-foreground">
-                  A measurement sends exactly this. Install (once) and App start
-                  (at most once a day) send the same without{" "}
-                  <code className={code}>speed_test</code>, which only says
-                  whether this survey runs speed tests, never what they
-                  measured. The install id is a random id made on this computer;
-                  it is only in the User-Agent header, which the server uses to
-                  count each install once a day and does not store.
+                  <T k="usage.sentBody" tags={tags} />
                 </p>
                 <pre
                   className="max-h-80 overflow-auto whitespace-pre-wrap break-all rounded-md border bg-muted/40 p-3 font-mono text-xs"
@@ -137,19 +150,11 @@ export function UsageCountsSettings() {
             )}
 
             <p className="max-w-[70ch] text-sm text-muted-foreground">
-              To turn it off without opening the app, start it with{" "}
-              <code className={code}>{TELEMETRY_ENV}=0</code> or{" "}
-              <code className={code}>DO_NOT_TRACK=1</code>.{" "}
-              <a
-                href={`${SITE_URL}/${PRIVACY_DOC_PATH}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-brand underline-offset-4 hover:underline"
-                data-testid="usage-privacy-link"
-              >
-                Privacy and usage counts
-              </a>{" "}
-              lists everything in detail.
+              <T
+                k="usage.turnOff"
+                params={{ variable: TELEMETRY_ENV }}
+                tags={tags}
+              />
             </p>
           </AccordionContent>
         </AccordionItem>

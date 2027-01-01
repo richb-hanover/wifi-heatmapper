@@ -10,13 +10,17 @@ import { toast } from "@/components/ui/use-toast";
 import { DeleteFloorplanButton } from "./MediaDropdown";
 import EditableApMapping from "./ApMapping";
 import { CopySettingsDialog } from "./CopySettingsDialog";
+import { LanguageSettings } from "./LanguageSettings";
 import { UsageCountsSettings } from "./UsageCountsSettings";
 import { ExportSurveyButton } from "./ExportSurveyButton";
 import { unnamedBssids } from "@/lib/access-points";
 import { sanitizeFilename } from "@/lib/utils";
+import { tell } from "@/lib/i18n/say";
 import { AppStatus } from "@/lib/types";
+import { serverError, useT } from "@/lib/i18n/client";
 
 export default function SettingsEditor() {
+  const t = useT();
   const {
     settings,
     updateSettings,
@@ -51,31 +55,31 @@ export default function SettingsEditor() {
     if (!res.ok && res.status !== 404) {
       toast({
         variant: "destructive",
-        title: "Could not delete floor plan",
+        title: t("settings.deleteFailed"),
         description:
-          (await res.json().catch(() => ({}))).error ?? res.statusText,
+          serverError(await res.json().catch(() => null)) ?? res.statusText,
       });
       return;
     }
     await fetch(`/api/settings?name=${encodeURIComponent(name)}`, {
       method: "DELETE",
     });
-    toast({ title: "Floor plan deleted", description: name });
+    toast({ title: t("settings.deleted"), description: name });
     readNewSettingsFromFile(DEFAULT_FLOORPLAN);
   };
 
   return (
     <div className="mx-auto max-w-5xl">
       <FormSection
-        title="Measurement"
-        description="What happens when you click the floor plan. The signal is always measured; speed is optional and needs a second computer. Each survey keeps its own choice."
+        title={t("settings.measurement")}
+        description={t("settings.measurementHint")}
       >
         {speedSettingsFrom && (
           <p
             className="text-sm text-muted-foreground"
             data-testid="speed-settings-copied"
           >
-            Speed settings copied from {speedSettingsFrom}.
+            {t("settings.speedCopied", { survey: speedSettingsFrom })}
           </p>
         )}
         <SpeedSettings status={status} />
@@ -94,29 +98,36 @@ export default function SettingsEditor() {
             className="text-sm text-muted-foreground"
             data-testid="sudo-not-needed"
           >
-            No sudo password needed here:{" "}
-            {status.mockMode
-              ? status.desktopApp
-                ? "mock mode makes up the measurements. Start the app without WIFI_HEATMAPPER_MOCK for real ones."
-                : "mock mode makes up the measurements. Run `npm run dev` for real ones."
-              : status.docker
-                ? "the container already runs as root."
-                : "Windows reads the signal without it."}
+            {t(
+              status.mockMode
+                ? status.desktopApp
+                  ? "sudo.notNeededMockApp"
+                  : "sudo.notNeededMock"
+                : status.docker
+                  ? "sudo.notNeededDocker"
+                  : "sudo.notNeededWindows",
+            )}
           </p>
         )}
         {needsSudo && (
           <FormRow
             id="sudoPassword"
-            label="sudo password"
-            help="macOS (wdutil) needs administrator rights to read the Wi-Fi signal. Linux (iw) usually doesn't. If a measurement needs it, the app asks for it then. The password is kept in memory only, until the app quits, and never written to disk. Measurements an AI agent starts use it too."
+            label={t("sudo.label")}
+            help={t("sudo.help")}
             hint={
               status?.platform === "darwin"
                 ? macHelper.helper?.error
-                  ? `Required: the Wi-Fi helper did not work (${macHelper.helper.error}). Not saved.`
+                  ? t("sudo.hintHelperFailed", {
+                      error: tell(
+                        t,
+                        macHelper.helper.error,
+                        macHelper.helper.refs,
+                      ),
+                    })
                   : status.desktopApp
-                    ? "Required: the app's Wi-Fi helper is missing, so the signal is read with wdutil. Not saved."
-                    : "Required, unless you build the Wi-Fi helper (npm run build:macos-helper). Not saved."
-                : "On Linux, only if a measurement asks for it. Not saved."
+                    ? t("sudo.hintHelperMissing")
+                    : t("sudo.hintNoHelper")
+                : t("sudo.hintLinux")
             }
           >
             <div className="max-w-sm">
@@ -131,13 +142,10 @@ export default function SettingsEditor() {
       </FormSection>
 
       <FormSection
-        title="This survey"
-        description="Each floor plan keeps its own survey. Pick or upload a floor plan at the top of the page."
+        title={t("settings.survey")}
+        description={t("settings.surveyHint")}
       >
-        <FormRow
-          label="Survey file"
-          hint="Points and settings of this floor plan. The download has the image in it too, to keep or share; add it again from the floor plan menu."
-        >
+        <FormRow label={t("settings.file")} hint={t("settings.fileHint")}>
           {settings.floorplanImageName ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <code
@@ -151,25 +159,24 @@ export default function SettingsEditor() {
                 variant="outline"
                 testId="export-json-settings"
               >
-                Download
+                {t("common.download")}
               </ExportSurveyButton>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No floor plan yet.</p>
+            <p className="text-sm text-muted-foreground">
+              {t("settings.noFloorplan")}
+            </p>
           )}
         </FormRow>
         <FormRow
-          label="Settings from another survey"
-          help="Copy the speed settings, access point names or heat map look of another floor plan's survey into this one. Points and the floor plan stay as they are."
+          label={t("settings.copyFrom")}
+          help={t("settings.copyFromHelp")}
         >
           <div>
             <CopySettingsDialog />
           </div>
         </FormRow>
-        <FormRow
-          label="Delete"
-          hint="Removes the floor plan image and all its points."
-        >
+        <FormRow label={t("common.delete")} hint={t("settings.deleteHint")}>
           <div>
             <DeleteFloorplanButton
               value={settings.floorplanImageName}
@@ -184,13 +191,10 @@ export default function SettingsEditor() {
         className="border-b pb-3 pt-6 text-sm font-medium uppercase tracking-wide text-muted-foreground"
         data-testid="settings-advanced"
       >
-        Advanced
+        {t("settings.advanced")}
       </h2>
 
-      <FormSection
-        title="Access point names"
-        description="Optional. Name your access points by MAC address and the survey shows the name instead of the address."
-      >
+      <FormSection title={t("apNames.title")} description={t("apNames.hint")}>
         <EditableApMapping
           apMapping={settings.apMapping}
           unnamed={unnamedBssids(
@@ -201,6 +205,8 @@ export default function SettingsEditor() {
           onSave={(apMapping) => updateSettings({ apMapping })}
         />
       </FormSection>
+
+      <LanguageSettings />
 
       <UsageCountsSettings />
     </div>

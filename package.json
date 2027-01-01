@@ -1,6 +1,6 @@
 {
   "name": "wifi-heatmapper",
-  "version": "1.2.0",
+  "version": "1.3.1",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,8 +13,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "oxlint --fix src __tests__ e2e playwright.config.ts && prettier --write src __tests__ e2e playwright.config.ts",
-    "check": "oxlint src __tests__ e2e playwright.config.ts && prettier --check src __tests__ e2e playwright.config.ts",
+    "check": "oxlint src __tests__ e2e playwright.config.ts && prettier --check src __tests__ e2e playwright.config.ts && npm run check:i18n",
     "dev:mock": "cross-env WIFI_HEATMAPPER_MOCK=1 next dev",
+    "dev:pseudo": "cross-env WIFI_HEATMAPPER_MOCK=1 NEXT_PUBLIC_PSEUDO_LOCALE=1 WIFI_HEATMAPPER_LOCALE=en-XA next dev",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "i18n:find": "node scripts/i18n-find.mjs",
+    "i18n:status": "node scripts/i18n-status.mjs status",
+    "i18n:record": "node scripts/i18n-status.mjs record",
     "test:watch": "vitest",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",

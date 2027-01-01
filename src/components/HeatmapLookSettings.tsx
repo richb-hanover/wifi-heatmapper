@@ -13,12 +13,14 @@ import {
 import { FormRow } from "./FormRow";
 import { GradientEditor } from "./GradientEditor";
 import { NumberField } from "./NumberField";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * The heat maps' colours and how much they cover the floor plan, in a
  * dialog opened from the Heat maps tab: the maps behind it change live.
  */
 export function HeatmapLookSettings() {
+  const t = useT();
   const { settings, updateSettings } = useSettings();
   return (
     <Dialog>
@@ -30,20 +32,16 @@ export function HeatmapLookSettings() {
           data-testid="heatmap-look-open"
         >
           <Palette className="h-4 w-4" />
-          Colours and opacity
+          {t("look.open")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Heat map colours</DialogTitle>
-          <DialogDescription>
-            Green is good. The signal scale runs from 0% (no signal, -100 dBm)
-            to 100% (-40 dBm). Speed maps are green from 25 Mbps, and use these
-            colours once you change them or set a fixed scale.
-          </DialogDescription>
+          <DialogTitle>{t("look.title")}</DialogTitle>
+          <DialogDescription>{t("look.intro")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <FormRow label="Colour stops">
+          <FormRow label={t("look.stops")}>
             <GradientEditor
               gradient={settings.gradient}
               onChange={(gradient) => updateSettings({ gradient })}
@@ -52,8 +50,8 @@ export function HeatmapLookSettings() {
           <div className="grid gap-4 sm:grid-cols-2">
             <FormRow
               id="maxOpacity"
-              label="Opacity at strongest"
-              help="How much the heat map covers the floor plan where the signal is strongest. 0 is invisible, 1 is solid."
+              label={t("look.max")}
+              help={t("look.maxHelp")}
             >
               <NumberField
                 id="maxOpacity"
@@ -66,8 +64,8 @@ export function HeatmapLookSettings() {
             </FormRow>
             <FormRow
               id="minOpacity"
-              label="Opacity at weakest"
-              help="Opacity where the signal is weakest."
+              label={t("look.min")}
+              help={t("look.minHelp")}
             >
               <NumberField
                 id="minOpacity"

@@ -9,6 +9,7 @@
  * PATCH /api/surveys/[name]/points/[id] changes one point.
  * A survey that doesn't exist yet is created with the defaults.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import * as store from "@/lib/survey-store";
 import { addPointSchema, deletePointsSchema } from "@/lib/schema";
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest, { params }: Context) {
     const survey = await store.mutate(name, (s) => addPoint(s, body.data));
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to add the point");
+    return storeErrorResponse(err, say("server.cantAddPoint"));
   }
 }
 
@@ -41,6 +42,6 @@ export async function DELETE(request: NextRequest, { params }: Context) {
     );
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to delete the points");
+    return storeErrorResponse(err, say("server.cantDeletePoints"));
   }
 }

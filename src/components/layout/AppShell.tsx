@@ -18,12 +18,14 @@ import { Heatmaps } from "@/components/Heatmaps";
 import PointsTable from "@/components/PointsTable";
 import { HelpMenu } from "@/components/help/HelpMenu";
 import { cn } from "@/lib/utils";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locale";
 
 export const TABS = [
-  { id: "floorplan", label: "Floor plan" },
-  { id: "heatmaps", label: "Heat maps" },
-  { id: "points", label: "Survey points" },
-  { id: "settings", label: "Settings" },
+  { id: "floorplan", label: "tab.floorplan" },
+  { id: "heatmaps", label: "tab.heatmaps" },
+  { id: "points", label: "tab.points" },
+  { id: "settings", label: "tab.settings" },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 
@@ -53,10 +55,30 @@ function useHashTab(defaultTab: TabId): [TabId, (t: TabId) => void] {
   return [tab, select];
 }
 
+/**
+ * The header is one row where the tabs fit, else the tabs get their own.
+ * English fits from 640 px; longer languages get the room from 1024 px, or
+ * the last tabs would be out of sight at the desktop app's smallest size.
+ */
+const ONE_ROW = {
+  short: {
+    header: "sm:h-14 sm:flex-nowrap",
+    tabs: "sm:order-2 sm:mx-0 sm:h-14 sm:basis-auto sm:px-0",
+    buttons: "sm:order-3",
+  },
+  long: {
+    header: "lg:h-14 lg:flex-nowrap",
+    tabs: "lg:order-2 lg:mx-0 lg:h-14 lg:basis-auto lg:px-0",
+    buttons: "lg:order-3",
+  },
+};
+
 export default function AppShell() {
+  const t = useT();
   const [tab, setTab] = useHashTab("floorplan");
   const { settings, surveyPointActions } = useSettings();
   const status = useAppStatus();
+  const oneRow = ONE_ROW[useLocale() === DEFAULT_LOCALE ? "short" : "long"];
 
   return (
     <Tabs.Root
@@ -65,7 +87,12 @@ export default function AppShell() {
       className="flex min-h-screen flex-col"
     >
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-sm supports-backdrop-filter:bg-background/80">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 px-4 sm:h-14 sm:flex-nowrap sm:px-6">
+        <div
+          className={cn(
+            "mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 px-4 sm:px-6",
+            oneRow.header,
+          )}
+        >
           <a
             href="#floorplan"
             onClick={() => setTab("floorplan")}
@@ -76,14 +103,17 @@ export default function AppShell() {
           </a>
 
           <Tabs.List
-            aria-label="Sections"
-            className="order-3 -mx-4 flex h-11 basis-full items-stretch gap-1 overflow-x-auto px-3 sm:order-2 sm:mx-0 sm:h-14 sm:basis-auto sm:px-0"
+            aria-label={t("shell.sections")}
+            className={cn(
+              "order-3 -mx-4 flex h-11 basis-full items-stretch gap-1 overflow-x-auto px-3",
+              oneRow.tabs,
+            )}
           >
-            {TABS.map((t) => (
+            {TABS.map(({ id, label }) => (
               <Tabs.Trigger
-                key={t.id}
-                value={t.id}
-                data-testid={`tab-${t.id}`}
+                key={id}
+                value={id}
+                data-testid={`tab-${id}`}
                 className={cn(
                   "relative flex items-center whitespace-nowrap px-3 text-sm text-muted-foreground transition-colors",
                   "hover:text-foreground data-[state=active]:text-foreground",
@@ -92,8 +122,8 @@ export default function AppShell() {
                   "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md",
                 )}
               >
-                {t.label}
-                {t.id === "points" && settings.surveyPoints.length > 0 && (
+                {t(label)}
+                {id === "points" && settings.surveyPoints.length > 0 && (
                   <span className="tabular ml-1.5 rounded-full bg-secondary px-1.5 py-px text-xs text-secondary-foreground">
                     {settings.surveyPoints.length}
                   </span>
@@ -102,15 +132,20 @@ export default function AppShell() {
             ))}
           </Tabs.List>
 
-          <div className="order-2 ml-auto flex items-center gap-1 sm:order-3">
+          <div
+            className={cn(
+              "order-2 ml-auto flex items-center gap-1",
+              oneRow.buttons,
+            )}
+          >
             {status?.mockMode && (
               <span
                 className="mr-2 hidden items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning sm:inline-flex"
-                title="WIFI_HEATMAPPER_MOCK is set: measurements are synthetic"
+                title={t("shell.mockHint")}
                 data-testid="mock-badge"
               >
                 <FlaskConical className="h-3.5 w-3.5" />
-                Mock data
+                {t("shell.mock")}
               </span>
             )}
             <ThemeToggle />
@@ -120,7 +155,7 @@ export default function AppShell() {
               target="_blank"
               rel="noreferrer"
               className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-              aria-label="Source code on GitHub"
+              aria-label={t("shell.source")}
               title="GitHub"
             >
               <GithubIcon className="h-4 w-4" />

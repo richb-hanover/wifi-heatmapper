@@ -9,6 +9,7 @@
  *
  * @see https://learn.microsoft.com/en-us/windows/win32/nativewifi/native-wifi-api
  */
+import { say } from "@/lib/i18n/say";
 import type * as Koffi from "koffi";
 import { WifiResults } from "./types";
 import { delay } from "./server-utils";
@@ -302,7 +303,7 @@ export async function scanNetworks({
   return withHandle(async (api, handle) => {
     const interfaces = connectedFirst(enumInterfaces(api, handle));
     const iface = interfaces[0];
-    if (!iface) throw new Error("No Wi-Fi adapter found.");
+    if (!iface) throw new Error(say("server.noAdapter"));
 
     if (fresh || Date.now() - lastScanAt > RESCAN_AFTER_MS) {
       const code = api.WlanScan(handle, iface.guid, null, null, null);

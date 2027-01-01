@@ -3,6 +3,7 @@
  * inside, as one JSON file (lib/survey-transfer.ts). Without
  * `floorplanImage` if the image is gone. 404 if there is no survey.
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError, storeErrorResponse } from "@/lib/api-helpers";
 import { exportSurvey } from "@/lib/survey-transfer";
@@ -17,8 +18,8 @@ export async function GET(_request: NextRequest, { params }: Context) {
     const survey = await exportSurvey(name);
     return survey
       ? NextResponse.json(survey)
-      : jsonError(404, "Survey not found");
+      : jsonError(404, say("server.noSurvey"));
   } catch (err) {
-    return storeErrorResponse(err, "Unable to export the survey");
+    return storeErrorResponse(err, say("server.cantExport"));
   }
 }

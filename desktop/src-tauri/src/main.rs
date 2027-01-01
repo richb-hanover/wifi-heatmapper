@@ -29,6 +29,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod i18n;
 #[cfg(windows)]
 mod windows_job;
 
@@ -131,6 +132,12 @@ impl Server {
 #[tauri::command]
 fn server_status(server: tauri::State<'_, Server>) -> ServerStatus {
     server.status.lock().unwrap().clone()
+}
+
+/// The launcher page's text, in the system's language.
+#[tauri::command]
+fn launcher_text(text: tauri::State<'_, i18n::Text>) -> i18n::Text {
+    text.inner().clone()
 }
 
 /// "Try again" on the launcher: quit (stopping the server) and start over.
@@ -271,6 +278,7 @@ fn spawn_server(
         .env("NODE_ENV", "production")
         .env("WIFI_HEATMAPPER_DATA_DIR", data_dir)
         .env("WIFI_HEATMAPPER_RESOURCES_DIR", server_dir)
+        .env("WIFI_HEATMAPPER_LOCALE", i18n::system_locales().join(","))
         .stdin(Stdio::piped())
         .stdout(match log.and_then(|f| f.try_clone().ok()) {
             Some(f) => Stdio::from(f),
@@ -468,39 +476,44 @@ fn show_about(app: &tauri::AppHandle) {
 #[cfg(target_os = "macos")]
 fn macos_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
     use tauri::menu::{MenuBuilder, MenuItem, SubmenuBuilder};
-    let about = MenuItem::with_id(app, ABOUT_MENU_ID, format!("About {WINDOW_TITLE}"), true, None::<&str>)?;
+    let text = app.state::<i18n::Text>();
+    let t = |key: &str| text.get(key).replace("{app}", WINDOW_TITLE);
+    let about = MenuItem::with_id(app, ABOUT_MENU_ID, t("menu.about"), true, None::<&str>)?;
     let app_menu = SubmenuBuilder::new(app, WINDOW_TITLE)
         .item(&about)
         .separator()
-        .services()
+        .services_with_text(t("menu.services"))
         .separator()
-        .hide()
-        .hide_others()
-        .show_all()
+        .hide_with_text(t("menu.hide"))
+        .hide_others_with_text(t("menu.hideOthers"))
+        .show_all_with_text(t("menu.showAll"))
         .separator()
-        .quit()
+        .quit_with_text(t("menu.quit"))
         .build()?;
-    let edit = SubmenuBuilder::new(app, "Edit")
-        .undo()
-        .redo()
+    let edit = SubmenuBuilder::new(app, t("menu.edit"))
+        .undo_with_text(t("menu.undo"))
+        .redo_with_text(t("menu.redo"))
         .separator()
-        .cut()
-        .copy()
-        .paste()
-        .select_all()
+        .cut_with_text(t("menu.cut"))
+        .copy_with_text(t("menu.copy"))
+        .paste_with_text(t("menu.paste"))
+        .select_all_with_text(t("menu.selectAll"))
         .build()?;
-    let view = SubmenuBuilder::new(app, "View").fullscreen().build()?;
-    let window = SubmenuBuilder::new(app, "Window")
-        .minimize()
-        .maximize()
+    let view = SubmenuBuilder::new(app, t("menu.view"))
+        .fullscreen_with_text(t("menu.fullScreen"))
+        .build()?;
+    let window = SubmenuBuilder::new(app, t("menu.window"))
+        .minimize_with_text(t("menu.minimize"))
+        .maximize_with_text(t("menu.zoom"))
         .separator()
-        .close_window()
+        .close_window_with_text(t("menu.closeWindow"))
         .build()?;
     MenuBuilder::new(app).items(&[&app_menu, &edit, &view, &window]).build()
 }
 
 fn main() {
     tauri::Builder::default()
+        .manage(i18n::Text::for_locales(&i18n::system_locales()))
         .manage(Server {
             child: Mutex::new(None),
             status: Mutex::new(ServerStatus::Starting),
@@ -508,7 +521,7 @@ fn main() {
             quitting: AtomicBool::new(false),
             log_path: Mutex::new(None),
         })
-        .invoke_handler(tauri::generate_handler![server_status, relaunch, reveal_log])
+        .invoke_handler(tauri::generate_handler![server_status, launcher_text, relaunch, reveal_log])
         .on_menu_event(|app, event| {
             if event.id() == ABOUT_MENU_ID {
                 show_about(app);

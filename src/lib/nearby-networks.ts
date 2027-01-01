@@ -12,6 +12,7 @@
  * points it includes. A point whose scan heard none of them counts as 0%
  * (it listened and heard nothing); a point without a scan is left out.
  */
+import { english, type Translate } from "./i18n/catalogs";
 import type { NearbyNetwork, SurveyPoint, WifiResults } from "./types";
 import {
   formatMacAddress,
@@ -172,8 +173,8 @@ export interface ScanMapSpec {
 }
 
 /** "Home", or "(no name)" for a hidden network. */
-export function networkName(ssid: string): string {
-  return ssid === "" ? "(no name)" : ssid;
+export function networkName(ssid: string, t: Translate = english): string {
+  return ssid === "" ? t("network.noName") : ssid;
 }
 
 /**
@@ -185,9 +186,10 @@ export function scanMapSpecs(
   network: ScannedNetwork | undefined,
   split: ScanSplit,
   apName: (bssid: string) => string | undefined = () => undefined,
+  t: Translate = english,
 ): ScanMapSpec[] {
   if (!network) return [];
-  const name = networkName(network.ssid);
+  const name = networkName(network.ssid, t);
   const specs = new Map<string, ScanMapSpec>();
   const add = (id: string, label: string, bssid: string) => {
     let spec = specs.get(id);
@@ -207,7 +209,9 @@ export function scanMapSpecs(
     } else if (split === "band") {
       add(
         `band-${ap.band}`,
-        ap.band ? `${name}, ${ap.band} GHz` : `${name}, band unknown`,
+        ap.band
+          ? t("network.band", { name, band: ap.band })
+          : t("network.bandUnknown", { name }),
         ap.bssid,
       );
     } else {

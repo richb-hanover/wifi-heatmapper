@@ -6,6 +6,7 @@
  * computer, and does the speed test server answer? Runs the same checks a
  * measurement does (speed-test.ts), without measuring.
  */
+import { refsFor } from "@/lib/i18n/say";
 import { NextRequest, NextResponse } from "next/server";
 import { checkIperfServer } from "@/lib/iperf-server-check";
 import { iperf3Version } from "@/lib/speed-test";
@@ -26,5 +27,10 @@ export async function POST(req: NextRequest) {
       iperfCommands: defaultIperfCommands,
     }),
   ]);
-  return NextResponse.json({ iperf3, reachable: reason === "", reason });
+  return NextResponse.json({
+    iperf3,
+    reachable: reason === "",
+    reason,
+    ...refsFor(reason),
+  });
 }

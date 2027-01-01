@@ -5,6 +5,7 @@
  */
 import { apNameFor } from "./apName";
 import { pointName } from "./point-label";
+import { english, type MessageKey, type Translate } from "./i18n/catalogs";
 import type { ApMapping, SurveyPoint } from "./types";
 import { normalizeMacAddress } from "./utils";
 
@@ -82,10 +83,16 @@ export function heldFarAccessPoint(
 }
 
 /** "WC, Hall, Bedroom", or "WC, Hall, ... and 5 more". */
-export function pointNames(points: SurveyPoint[]): string {
-  const shown = points.slice(0, MAX_NAMES).map(pointName).join(", ");
-  const more = points.length - MAX_NAMES;
-  return more > 0 ? `${shown} and ${more} more` : shown;
+export function pointNames(
+  points: SurveyPoint[],
+  t: Translate = english,
+): string {
+  const names = points
+    .slice(0, MAX_NAMES)
+    .map(pointName)
+    .join(t("common.nameSeparator"));
+  const count = points.length - MAX_NAMES;
+  return count > 0 ? t("finding.moreNames", { names, count }) : names;
 }
 
 /**
@@ -98,6 +105,7 @@ export function surveyFindings(
   surveyPoints: readonly SurveyPoint[],
   apMapping: ApMapping[] | undefined,
   thresholds: SummaryThresholds = DEFAULT_THRESHOLDS,
+  t: Translate = english,
 ): Finding[] {
   const points = surveyPoints.filter((p) => p.isEnabled);
   if (points.length < MIN_POINTS) return [];
@@ -105,15 +113,20 @@ export function surveyFindings(
   const add = (
     kind: Finding["kind"],
     found: SurveyPoint[],
-    of: number,
-    text: (spots: string, one: boolean) => string,
+    total: number,
+    // `only`: the one spot there is to judge
+    keys: { some: MessageKey; only: MessageKey },
   ) => {
     if (found.length === 0) return;
-    const spots = `${found.length} of ${of} ${of === 1 ? "spot" : "spots"}`;
     findings.push({
       kind,
       pointIds: found.map((p) => p.id),
-      text: `${text(spots, found.length === 1)}: ${pointNames(found)}.`,
+      text: t(total === 1 ? keys.only : keys.some, {
+        count: found.length,
+        total,
+        names: pointNames(found, t),
+        mbps: thresholds.slowDownloadMbps,
+      }),
     });
   };
 
@@ -123,7 +136,7 @@ export function surveyFindings(
       .filter((p) => p.wifiData.signalStrength < thresholds.weakSignalPercent)
       .sort((a, b) => a.wifiData.signalStrength - b.wifiData.signalStrength),
     points.length,
-    (spots, one) => `${spots} ${one ? "is" : "are"} weak`,
+    { some: "finding.weak", only: "finding.weakOnly" },
   );
 
   const scanned = points
@@ -133,8 +146,7 @@ export function surveyFindings(
     "farAccessPoint",
     scanned.filter(({ held }) => held).map(({ point }) => point),
     scanned.length,
-    (spots) =>
-      `At ${spots} the computer stayed on a clearly weaker access point than another one it could hear`,
+    { some: "finding.farAp", only: "finding.farApOnly" },
   );
 
   const tested = points.flatMap((point) => {
@@ -152,15 +164,14 @@ export function surveyFindings(
       .sort((a, b) => a.mbps - b.mbps)
       .map(({ point }) => point),
     tested.length,
-    (spots, one) =>
-      `${spots} ${one ? "is" : "are"} slow (download under ${thresholds.slowDownloadMbps} Mbps) despite a good signal`,
+    { some: "finding.slow", only: "finding.slowOnly" },
   );
 
   if (findings.length === 0) {
     findings.push({
       kind: "none",
       pointIds: [],
-      text: `No weak spots: the signal is usable at all ${points.length} spots.`,
+      text: t("finding.none", { count: points.length }),
     });
   }
   return findings;

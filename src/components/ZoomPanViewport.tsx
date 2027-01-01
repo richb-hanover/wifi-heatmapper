@@ -5,6 +5,7 @@ import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import type { ZoomPan } from "@/hooks/useZoomPan";
 import { MAX_ZOOM, MIN_ZOOM, formatZoom } from "@/lib/zoom-pan";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * A frame that shows an image fitted to the space available, with zoom and
@@ -28,6 +29,7 @@ export function ZoomPanViewport({
   children: React.ReactNode;
   overlay?: React.ReactNode;
 }) {
+  const t = useT();
   const { frame, ready, setOuter, setFrame } = zp;
   return (
     <div ref={setOuter} className="w-full">
@@ -38,8 +40,8 @@ export function ZoomPanViewport({
         <div
           ref={setFrame}
           role="group"
-          aria-label={`${label}. Plus and minus zoom, 0 fits, arrow keys pan.`}
-          aria-roledescription="zoomable image"
+          aria-label={t("zoom.keys", { label })}
+          aria-roledescription={t("zoom.role")}
           tabIndex={0}
           data-testid={testId}
           data-zoom={zp.zoom.toFixed(3)}
@@ -68,6 +70,7 @@ export function ZoomPanViewport({
 
 /** Zoom out, the current zoom, zoom in, fit. */
 export function ZoomControls({ zp }: { zp: ZoomPan }) {
+  const t = useT();
   const button =
     "flex h-7 w-7 items-center justify-center rounded text-foreground hover:bg-accent hover:text-brand disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
   return (
@@ -80,8 +83,8 @@ export function ZoomControls({ zp }: { zp: ZoomPan }) {
         className={button}
         onClick={zp.zoomOut}
         disabled={zp.zoom <= MIN_ZOOM}
-        aria-label="Zoom out"
-        title="Zoom out (-)"
+        aria-label={t("zoom.out")}
+        title={`${t("zoom.out")} (-)`}
         data-testid="zoom-out"
       >
         <ZoomOut className="h-4 w-4" />
@@ -89,7 +92,7 @@ export function ZoomControls({ zp }: { zp: ZoomPan }) {
       <span
         className="min-w-11 text-center text-xs tabular-nums text-muted-foreground"
         aria-live="polite"
-        aria-label={`Zoom ${formatZoom(zp.zoom)}`}
+        aria-label={t("zoom.level", { zoom: formatZoom(zp.zoom) })}
         data-testid="zoom-level"
       >
         {formatZoom(zp.zoom)}
@@ -99,8 +102,8 @@ export function ZoomControls({ zp }: { zp: ZoomPan }) {
         className={button}
         onClick={zp.zoomIn}
         disabled={zp.zoom >= MAX_ZOOM}
-        aria-label="Zoom in"
-        title="Zoom in (+)"
+        aria-label={t("zoom.in")}
+        title={`${t("zoom.in")} (+)`}
         data-testid="zoom-in"
       >
         <ZoomIn className="h-4 w-4" />
@@ -110,8 +113,8 @@ export function ZoomControls({ zp }: { zp: ZoomPan }) {
         className={button}
         onClick={zp.reset}
         disabled={zp.zoom <= MIN_ZOOM}
-        aria-label="Fit to view"
-        title="Fit to view (0)"
+        aria-label={t("zoom.fit")}
+        title={`${t("zoom.fit")} (0)`}
         data-testid="zoom-fit"
       >
         <Maximize className="h-4 w-4" />

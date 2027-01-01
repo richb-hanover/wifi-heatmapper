@@ -18,23 +18,7 @@ import { useSettings } from "@/components/GlobalSettings";
 import { listSurveys } from "@/lib/fileHandler";
 import { COPY_PART_NAMES, CopyPart } from "@/lib/survey-ops";
 import { cn, sanitizeFilename } from "@/lib/utils";
-
-const PARTS: Record<CopyPart, { label: string; detail: string }> = {
-  speed: {
-    label: "Speed settings",
-    detail:
-      "What to measure, the speed test server, duration and extra iperf3 options",
-  },
-  apNames: {
-    label: "Access point names",
-    detail: "The names you gave your access points",
-  },
-  heatmapLook: {
-    label: "Heat map look",
-    detail:
-      "Spot size, opacity, reading labels, colours and fixed colour scales",
-  },
-};
+import { useT } from "@/lib/i18n/client";
 
 const DEFAULT_PARTS: Record<CopyPart, boolean> = {
   speed: true,
@@ -48,6 +32,7 @@ const DEFAULT_PARTS: Record<CopyPart, boolean> = {
  * stay as they are.
  */
 export function CopySettingsDialog() {
+  const t = useT();
   const { settings, copySettingsFrom } = useSettings();
   const [open, setOpen] = useState(false);
   const [surveys, setSurveys] = useState<string[] | null>(null);
@@ -83,12 +68,13 @@ export function CopySettingsDialog() {
     if (!ok) return; // the toast says why
     setOpen(false);
     toast({
-      title: "Settings copied",
-      description: `${chosen
-        .map((p, i) =>
-          i === 0 ? PARTS[p].label : PARTS[p].label.toLowerCase(),
-        )
-        .join(", ")} from ${from}.`,
+      title: t("copy.doneTitle"),
+      description: t("copy.done", {
+        parts: chosen
+          .map((p, i) => t(i === 0 ? `copy.${p}` : `copy.${p}.inList`))
+          .join(t("common.nameSeparator")),
+        survey: from,
+      }),
     });
   };
 
@@ -97,33 +83,31 @@ export function CopySettingsDialog() {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" data-testid="copy-settings-open">
           <Copy className="h-4 w-4" />
-          Copy settings from…
+          {t("copy.open")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md" data-testid="copy-settings-dialog">
         <DialogHeader>
-          <DialogTitle>Copy settings from another survey</DialogTitle>
+          <DialogTitle>{t("copy.title")}</DialogTitle>
           <DialogDescription>
-            Into {settings.floorplanImageName}. Its points and floor plan stay
-            as they are.
+            {t("copy.into", { survey: settings.floorplanImageName })}
           </DialogDescription>
         </DialogHeader>
 
         {surveys === null ? (
-          <p className="text-sm text-muted-foreground">Loading surveys…</p>
+          <p className="text-sm text-muted-foreground">{t("copy.loading")}</p>
         ) : surveys.length === 0 ? (
           <p
             className="text-sm text-muted-foreground"
             data-testid="copy-settings-none"
           >
-            There are no other surveys yet. Set up one floor plan, then copy its
-            settings to the next.
+            {t("copy.none")}
           </p>
         ) : (
           <div className="grid gap-5">
             <div className="grid gap-1.5">
               <Label htmlFor="copy-from" className="text-sm font-medium">
-                Copy from
+                {t("copy.from")}
               </Label>
               <select
                 id="copy-from"
@@ -141,7 +125,7 @@ export function CopySettingsDialog() {
             </div>
             <fieldset className="grid gap-2">
               <legend className="mb-1.5 text-sm font-medium">
-                What to copy
+                {t("copy.what")}
               </legend>
               {COPY_PART_NAMES.map((part) => (
                 <label
@@ -159,9 +143,9 @@ export function CopySettingsDialog() {
                     }
                   />
                   <span>
-                    {PARTS[part].label}
+                    {t(`copy.${part}`)}
                     <span className="block text-xs text-muted-foreground">
-                      {PARTS[part].detail}
+                      {t(`copy.${part}.detail`)}
                     </span>
                   </span>
                 </label>
@@ -172,7 +156,7 @@ export function CopySettingsDialog() {
 
         <DialogFooter className="gap-2">
           <Button variant="outline" size="sm" onClick={() => setOpen(false)}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             variant="brand"
@@ -182,7 +166,7 @@ export function CopySettingsDialog() {
             data-testid="copy-settings-confirm"
             className={cn(copying && "cursor-wait")}
           >
-            {copying ? "Copying…" : "Copy"}
+            {t(copying ? "copy.copying" : "copy.copy")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -22,6 +22,7 @@
  * The lock only covers this process. One data directory is not meant to be
  * shared by two running servers.
  */
+import { say } from "@/lib/i18n/say";
 import {
   mkdir,
   readdir,
@@ -118,12 +119,15 @@ export async function read(floorPlan: string): Promise<SurveyDocument | null> {
     raw = JSON.parse(text);
   } catch (err) {
     throw new SurveyFileError(
-      `${surveyFileName(floorPlan)} is not valid JSON (${err instanceof Error ? err.message : err})`,
+      say("server.notJson", {
+        file: surveyFileName(floorPlan),
+        error: err instanceof Error ? err.message : String(err),
+      }),
     );
   }
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     throw new SurveyFileError(
-      `${surveyFileName(floorPlan)} does not contain a survey`,
+      say("server.notASurvey", { file: surveyFileName(floorPlan) }),
     );
   }
   return parseSurveyFile(raw as Record<string, unknown>, floorPlan, sameFile);
@@ -161,7 +165,7 @@ export function mutate(
     const existing = await read(floorPlan);
     if (existing && mustBeNew) {
       throw new SurveyChangeError(
-        `There is already a survey for "${floorPlan}"`,
+        say("server.surveyExists", { name: floorPlan }),
         409,
       );
     }
@@ -252,11 +256,11 @@ export async function copyFrom(
   parts: readonly CopyPart[],
 ): Promise<SurveyDocument> {
   if (sameFile(from, to)) {
-    throw new SurveyChangeError("Pick another survey to copy from");
+    throw new SurveyChangeError(say("server.pickAnother"));
   }
   const source = await read(from);
   if (!source) {
-    throw new SurveyChangeError(`There is no survey for "${from}"`, 404);
+    throw new SurveyChangeError(say("server.noSurveyFor", { name: from }), 404);
   }
   return mutate(to, (target) => copySettings(target, source, parts));
 }

@@ -37,6 +37,8 @@ import {
 } from "@/lib/access-points";
 import { useMeasurement } from "@/hooks/useMeasurement";
 import { useZoomPan } from "@/hooks/useZoomPan";
+import type { Translate } from "@/lib/i18n/catalogs";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 type XY = { x: number; y: number };
@@ -91,6 +93,7 @@ function drawPoint(
   selected: boolean,
   gradient: Gradient,
   faded = false,
+  t: Translate,
 ) {
   const { R, font, labelOffset, pad } = sizes;
   const wifi = point.wifiData;
@@ -123,7 +126,9 @@ function drawPoint(
   }
 
   // label
-  const text = isNoSignal(wifi) ? "No signal" : `${wifi.signalStrength}%`;
+  const text = isNoSignal(wifi)
+    ? t("point.noSignal")
+    : `${wifi.signalStrength}%`;
   ctx.font = `600 ${font}px ui-sans-serif, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
@@ -192,6 +197,7 @@ export default function ClickableFloorplan() {
   const swallowClick = useRef(false);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const t = useT();
   // Zoom and pan; back to fit for another floor plan. The frame fits the
   // width and the window's height below the header, the survey bar and
   // the title (about 250 px, and 46 for the hint), so the whole plan is in
@@ -239,7 +245,7 @@ export default function ClickableFloorplan() {
     setLoaded({
       path: src,
       img: null,
-      error: `The floor plan "${settings.floorplanImageName}" could not be loaded. Pick another one at the top of the page.`,
+      error: t("plan.loadFailed", { name: settings.floorplanImageName }),
     }),
   );
 
@@ -301,6 +307,7 @@ export default function ClickableFloorplan() {
         p.id === selectedId,
         settings.gradient,
         fades && !servedBy(coverOf, p),
+        t,
       );
     }
     // access points on top: there are few, and they are what you look for
@@ -330,6 +337,7 @@ export default function ClickableFloorplan() {
     zoom,
     selectedId,
     settings.gradient,
+    t,
   ]);
 
   /* ---------- hit testing ---------- */
@@ -650,12 +658,8 @@ export default function ClickableFloorplan() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold">Floor plan</h1>
-          <p className="text-sm text-muted-foreground">
-            Stand where you want to measure, then click that spot on the plan.
-            Click a dot to see its details or measure it again; drag it to move
-            it.
-          </p>
+          <h1 className="text-lg font-semibold">{t("tab.floorplan")}</h1>
+          <p className="text-sm text-muted-foreground">{t("plan.intro")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {status?.mockMode && (
@@ -665,10 +669,10 @@ export default function ClickableFloorplan() {
               onClick={addSamplePoints}
               disabled={!image || measuring}
               data-testid="add-sample-points"
-              title="Mock mode only: fills the plan with synthetic points"
+              title={t("plan.sampleHint")}
             >
               <FlaskConical className="h-3.5 w-3.5" />
-              Add sample points
+              {t("plan.sample")}
             </Button>
           )}
           <Button
@@ -681,10 +685,10 @@ export default function ClickableFloorplan() {
             disabled={!image}
             aria-pressed={placing}
             data-testid="add-access-point"
-            title="Mark where a router or access point is. It does not change the heat maps."
+            title={t("plan.addApHint")}
           >
             <Router className="h-3.5 w-3.5" />
-            {placing ? "Cancel" : "Add access point"}
+            {t(placing ? "common.cancel" : "plan.addAp")}
           </Button>
         </div>
       </div>
@@ -715,13 +719,13 @@ export default function ClickableFloorplan() {
 
         {!image && !imageError && (
           <div className="flex aspect-2/1 items-center justify-center text-sm text-muted-foreground">
-            {loading ? "Loading survey" : "Loading floor plan"}
+            {t(loading ? "plan.loadingSurvey" : "plan.loading")}
           </div>
         )}
 
         <ZoomPanViewport
           zp={zp}
-          label="Floor plan"
+          label={t("tab.floorplan")}
           testId="floorplan-viewport"
           className="rounded-md bg-white shadow-xs"
           overlay={
@@ -802,6 +806,7 @@ export default function ClickableFloorplan() {
           fields={measurement.fields}
           warning={measurement.warning}
           message={measurement.message}
+          refs={measurement.refs}
           onClose={measurement.dismiss}
           onCancel={measurement.cancel}
           measureSpeed={settings.measureSpeed}
@@ -817,6 +822,7 @@ export default function ClickableFloorplan() {
 
 /** Shown while the next click places an access point. */
 function PlacingHint() {
+  const t = useT();
   return (
     <div className="pointer-events-none absolute inset-x-0 top-6 z-10 flex justify-center px-4">
       <div
@@ -824,7 +830,7 @@ function PlacingHint() {
         data-testid="placing-access-point-hint"
       >
         <Router className="h-4 w-4 shrink-0 text-brand" />
-        Click where the access point is. Esc cancels.
+        {t("plan.placeHint")}
       </div>
     </div>
   );
@@ -840,19 +846,14 @@ const ENOUGH_POINTS = 12;
  * it keeps its space, so the plan doesn't jump.
  */
 function NextStepHint({ points, hidden }: { points: number; hidden: boolean }) {
+  const t = useT();
   if (points >= ENOUGH_POINTS) return null;
   const [Icon, text] =
     points === 0
-      ? [
-          MousePointerClick,
-          "Click where you are standing to take the first measurement",
-        ]
+      ? [MousePointerClick, t("plan.step1")]
       : points < 3
-        ? [Footprints, "Now walk to another room and click where you are"]
-        : [
-            ChartArea,
-            `${points} spots so far. A dozen or so, spread over the plan, make a good map.`,
-          ];
+        ? [Footprints, t("plan.step2")]
+        : [ChartArea, t("plan.step3", { count: points })];
   return (
     <div className={cn("mb-3 flex justify-center", hidden && "invisible")}>
       <div
@@ -868,7 +869,7 @@ function NextStepHint({ points, hidden }: { points: number; hidden: boolean }) {
             className="prose-link font-medium"
             data-testid="next-step-heatmaps"
           >
-            See the heat map
+            {t("plan.seeMap")}
           </a>
         )}
       </div>

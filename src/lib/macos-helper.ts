@@ -7,6 +7,7 @@
  * reveals SSID/BSSID to it after the user allows Location access for
  * "WiFi Heatmapper Helper" (see native/macos-wifi-helper/README.md).
  */
+import { say } from "@/lib/i18n/say";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -65,7 +66,7 @@ export function runMacosHelper(
 ): Promise<HelperDocument> {
   const found = findMacosHelper();
   if (!found) {
-    return Promise.reject(new Error("The macOS Wi-Fi helper is not built."));
+    return Promise.reject(new Error(say("server.helperNotBuilt")));
   }
   const started = Date.now();
   return new Promise((resolve, reject) => {
@@ -87,9 +88,9 @@ export function runMacosHelper(
           return;
         }
         const why = error?.killed
-          ? `timed out after ${timeoutMs / 1000} s`
-          : stderr?.trim() || error?.message || "no output";
-        reject(new Error(`The macOS Wi-Fi helper failed: ${why}`));
+          ? say("server.helperTimeout", { seconds: timeoutMs / 1000 })
+          : stderr?.trim() || error?.message || say("server.helperNoOutput");
+        reject(new Error(say("server.helperFailed", { why })));
       },
     );
   });

@@ -18,6 +18,7 @@
  * All writes go through survey-store.ts (one at a time per file, meta
  * stamped, the sudo password never written).
  */
+import { say } from "@/lib/i18n/say";
 import { NextRequest } from "next/server";
 import * as store from "@/lib/survey-store";
 import { settingsPatchSchema, surveyImportSchema } from "@/lib/schema";
@@ -36,17 +37,17 @@ export async function GET(request: NextRequest) {
     try {
       return NextResponse.json({ surveys: await store.list() });
     } catch (err) {
-      return jsonError(500, `Unable to list surveys: ${err}`);
+      return jsonError(500, say("server.cantList", { error: String(err) }));
     }
   }
   const name = nameParam(request);
   if (!name) return jsonError(400, "Missing 'name' query parameter");
   try {
     const survey = await store.read(name);
-    if (!survey) return jsonError(404, "Survey not found");
+    if (!survey) return jsonError(404, say("server.noSurvey"));
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to read survey");
+    return storeErrorResponse(err, say("server.cantRead"));
   }
 }
 
@@ -61,7 +62,7 @@ export async function PATCH(request: NextRequest) {
     );
     return NextResponse.json(survey);
   } catch (err) {
-    return storeErrorResponse(err, "Unable to save survey");
+    return storeErrorResponse(err, say("server.cantSave"));
   }
 }
 
@@ -75,7 +76,7 @@ export async function POST(request: NextRequest) {
       path: store.surveyPath(survey.floorplanImageName),
     });
   } catch (err) {
-    return storeErrorResponse(err, "Unable to save survey");
+    return storeErrorResponse(err, say("server.cantSave"));
   }
 }
 
@@ -86,6 +87,6 @@ export async function DELETE(request: NextRequest) {
     await store.remove(name);
     return NextResponse.json({ status: "deleted" });
   } catch (err) {
-    return jsonError(500, `Unable to delete survey: ${err}`);
+    return jsonError(500, say("server.cantDelete", { error: String(err) }));
   }
 }

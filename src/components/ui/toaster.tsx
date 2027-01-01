@@ -10,6 +10,7 @@ import {
   ToastViewport,
 } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
+import { useT } from "@/lib/i18n/client";
 import { openReport } from "@/components/help/report-store";
 
 /** Error toasts offer "Report this", with their text in the report. */
@@ -20,20 +21,21 @@ function reportText(title: unknown, description: unknown): string {
 }
 
 export function Toaster() {
+  const t = useT();
   const { toasts } = useToast();
 
   return (
-    <ToastProvider>
+    <ToastProvider label={t("toast.one")}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         const report =
           !action && props.variant === "destructive" ? (
             <ToastAction
               key="report"
-              altText="Report this problem"
+              altText={t("toast.report")}
               onClick={() => openReport(reportText(title, description))}
               data-testid="toast-report"
             >
-              Report this
+              {t("measure.report")}
             </ToastAction>
           ) : null;
         return (
@@ -49,7 +51,7 @@ export function Toaster() {
           </Toast>
         );
       })}
-      <ToastViewport />
+      <ToastViewport label={t("toast.region")} />
     </ToastProvider>
   );
 }

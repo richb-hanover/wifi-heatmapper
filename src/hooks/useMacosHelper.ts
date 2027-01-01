@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { MacosHelperStatus } from "@/lib/types";
+import { pageT, serverError } from "@/lib/i18n/client";
 
 /**
  * The native macOS Wi-Fi helper: is it working, may it see network names?
@@ -11,7 +12,7 @@ async function fetchStatus(): Promise<MacosHelperStatus> {
     const res = await fetch("/api/macos-helper", { cache: "no-store" });
     return (await res.json()) as MacosHelperStatus;
   } catch {
-    return { available: false, path: null, error: "No answer" };
+    return { available: false, path: null, error: pageT()("error.none") };
   }
 }
 
@@ -22,7 +23,7 @@ async function requestAuthorization(): Promise<MacosHelperStatus> {
     body: JSON.stringify({ action: "authorize" }),
   });
   const body = await res.json();
-  if (!res.ok) throw new Error(body.error ?? res.statusText);
+  if (!res.ok) throw new Error(serverError(body) ?? res.statusText);
   return body as MacosHelperStatus;
 }
 
